@@ -1,0 +1,45 @@
+'use server';
+
+import { getSessionToken } from '@/lib/auth';
+import type { ThemeConfig } from '@/lib/strapi';
+
+const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337';
+
+interface SectionPayload {
+  material: string;
+  content: Record<string, unknown>;
+}
+
+interface UpdateSitePayload {
+  sections: SectionPayload[];
+  theme: ThemeConfig;
+}
+
+export async function updateSiteAction(
+  documentId: string,
+  payload: UpdateSitePayload,
+) {
+  const token = await getSessionToken();
+  if (!token) throw new Error('未授權');
+
+  const res = await fetch(`${STRAPI_URL}/api/merchant-sites/${documentId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      data: {
+        sections: payload.sections,
+        theme: payload.theme,
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`儲存失敗 (${res.status}): ${text}`);
+  }
+
+  return res.json();
+}

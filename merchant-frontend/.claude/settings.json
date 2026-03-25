@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /Users/chenrobert/Documents/code_life/strapi-cms/merchant-frontend -not -path */node_modules/* -not -path */.next/* -type f)",
+      "Bash(curl -s http://localhost:1337/api/merchant-sites?populate[merchant][populate][0]=logo)",
+      "Bash(curl -s 'http://localhost:1337/api/merchant-sites')",
+      "Bash(npm install:*)",
+      "Bash(npm view:*)",
+      "Bash(npm audit:*)",
+      "Bash(curl -s 'http://localhost:1337/api/content-type-builder/content-types')"
+    ],
+    "additionalDirectories": [
+      "/Users/chenrobert/Documents/code_life/strapi-cms/merchant-frontend/.next"
+    ]
+  }
+}
