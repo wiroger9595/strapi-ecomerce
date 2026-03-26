@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_sections_blocks",
+  "info": {
+    "displayName": "Block",
+    "description": "通用區塊，透過 Material 的 Category 決定渲染方式"
+  },
+  "options": {},
+  "attributes": {
+    "material": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::material.material"
+    },
+    "content": {
+      "type": "json"
+    },
+    "images": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": ["images"]
+    }
+  }
+}

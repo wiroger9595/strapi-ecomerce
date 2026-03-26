@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/chenrobert/Documents/code_life/strapi-cms/**)",
+      "Bash(npx create-next-app@latest merchant-frontend --typescript --tailwind --eslint --app --src-dir --no-import-alias --use-npm)",
+      "Bash(npm install:*)",
+      "Bash(npx next:*)",
+      "Bash(npm run:*)",
+      "Bash(curl -s http://localhost:1337/api/merchant-sites)"
+    ],
+    "additionalDirectories": [
+      "/Users/chenrobert/Documents/code_life/strapi-cms/merchant-frontend/src/app/site",
+      "/Users/chenrobert/Documents/code_life/strapi-cms/merchant-frontend"
+    ]
+  }
+}

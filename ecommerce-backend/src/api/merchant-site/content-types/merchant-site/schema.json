@@ -1,0 +1,43 @@
+{
+  "kind": "collectionType",
+  "collectionName": "merchant_sites",
+  "info": {
+    "singularName": "merchant-site",
+    "pluralName": "merchant-sites",
+    "displayName": "MerchantSite",
+    "description": "商家一頁式形象網站"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title"
+    },
+    "merchant": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::merchant.merchant",
+      "mappedBy": "site"
+    },
+    "theme": {
+      "type": "json"
+    },
+    "sections": {
+      "type": "component",
+      "repeatable": true,
+      "component": "sections.block"
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}
