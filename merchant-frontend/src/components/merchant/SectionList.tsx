@@ -1,6 +1,7 @@
 'use client';
 
 import type { EditorBlock } from './SiteEditor';
+import { CategoryBadge } from './SiteEditor';
 
 interface Props {
   blocks: EditorBlock[];
@@ -11,40 +12,11 @@ interface Props {
   onDelete: (index: number) => void;
 }
 
-const categoryIcons: Record<string, string> = {
-  Hero: '🖼️',
-  Features: '⭐',
-  ProductGrid: '🛍️',
-  Gallery: '🖼️',
-  Testimonials: '💬',
-  CTA: '🎯',
-  Contact: '📞',
-  Footer: '📄',
-};
-
-const categoryLabels: Record<string, string> = {
-  Hero: '封面橫幅',
-  Features: '特色介紹',
-  ProductGrid: '產品展示',
-  Gallery: '圖片藝廊',
-  Testimonials: '客戶評價',
-  CTA: '行動呼籲',
-  Contact: '聯絡資訊',
-  Footer: '頁尾',
-};
-
-export function SectionList({
-  blocks,
-  selectedIndex,
-  onSelect,
-  onMoveUp,
-  onMoveDown,
-  onDelete,
-}: Props) {
+export function SectionList({ blocks, selectedIndex, onSelect, onMoveUp, onMoveDown, onDelete }: Props) {
   if (blocks.length === 0) {
     return (
       <p className="text-xs text-center py-4" style={{ color: '#8E8EA9' }}>
-        尚無區塊
+        尚無區塊，點擊下方新增
       </p>
     );
   }
@@ -52,37 +24,44 @@ export function SectionList({
   return (
     <>
       {blocks.map((block, index) => {
-        const isSelected = selectedIndex === index;
+        const isSelected = index === selectedIndex;
         return (
           <div
             key={block._key}
             onClick={() => onSelect(index)}
-            className="group relative flex items-center gap-2.5 px-3 py-2.5 rounded-sm cursor-pointer transition-colors"
+            className="group relative flex items-center gap-2.5 px-3 py-2.5 rounded-sm cursor-pointer"
             style={{
               background: isSelected ? '#EAE9FF' : 'transparent',
               border: `1px solid ${isSelected ? '#C0BFFF' : 'transparent'}`,
             }}
           >
-            <span className="text-sm shrink-0">
-              {categoryIcons[block.materialCategory] ?? '📦'}
+            <span
+              className="w-5 h-5 rounded-sm text-xs font-bold flex items-center justify-center shrink-0"
+              style={{
+                background: isSelected ? '#4945FF' : '#DCDCE4',
+                color: isSelected ? 'white' : '#666687',
+              }}
+            >
+              {index + 1}
             </span>
             <div className="flex-1 min-w-0">
               <p
                 className="text-xs font-medium truncate"
                 style={{ color: isSelected ? '#4945FF' : '#32324D' }}
               >
-                {block.materialName || categoryLabels[block.materialCategory] || block.materialCategory}
+                {block.materialName || block.materialCategory}
               </p>
-              <p className="text-xs truncate mt-0.5" style={{ color: '#8E8EA9' }}>
-                {categoryLabels[block.materialCategory] ?? block.materialCategory}
-              </p>
+              <div className="mt-1">
+                <CategoryBadge category={block.materialCategory} />
+              </div>
             </div>
-            {/* Actions (visible on hover) */}
-            <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+
+            {/* Actions on hover */}
+            <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 shrink-0">
               <button
-                onClick={(e) => { e.stopPropagation(); onMoveUp(index); }}
+                onClick={e => { e.stopPropagation(); onMoveUp(index); }}
                 disabled={index === 0}
-                className="p-1 rounded transition-colors disabled:opacity-20"
+                className="p-1 rounded disabled:opacity-20"
                 style={{ color: '#666687' }}
                 title="上移"
               >
@@ -91,9 +70,9 @@ export function SectionList({
                 </svg>
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); onMoveDown(index); }}
+                onClick={e => { e.stopPropagation(); onMoveDown(index); }}
                 disabled={index === blocks.length - 1}
-                className="p-1 rounded transition-colors disabled:opacity-20"
+                className="p-1 rounded disabled:opacity-20"
                 style={{ color: '#666687' }}
                 title="下移"
               >
@@ -102,11 +81,11 @@ export function SectionList({
                 </svg>
               </button>
               <button
-                onClick={(e) => {
+                onClick={e => {
                   e.stopPropagation();
                   if (confirm('確定刪除此區塊？')) onDelete(index);
                 }}
-                className="p-1 rounded transition-colors"
+                className="p-1 rounded"
                 style={{ color: '#D02B20' }}
                 title="刪除"
               >

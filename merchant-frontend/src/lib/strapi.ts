@@ -45,7 +45,8 @@ export async function authedFetchAPI<T = unknown>(
     },
   });
   if (!response.ok) {
-    throw new Error(`Strapi API error: ${response.status} ${response.statusText}`);
+    const body = await response.text();
+    throw new Error(`Strapi API error: ${response.status} ${response.statusText} — ${body}`);
   }
   return response.json();
 }
@@ -68,27 +69,11 @@ export async function getMerchantSiteBySlug(slug: string) {
 }
 
 export async function getMerchantByOwner(
-  userId: number,
+  _userId: number,
   token: string,
 ): Promise<MerchantData | null> {
-  const data = await authedFetchAPI<{ data: MerchantData[] }>('/merchants', token, {
-    filters: { owner: { id: { $eq: userId } } },
-    populate: {
-      logo: true,
-      site: {
-        populate: {
-          sections: {
-            populate: {
-              material: { populate: ['Thumbnail'] },
-              images: true,
-            },
-          },
-          seo: true,
-        },
-      },
-    },
-  });
-  return data.data?.[0] ?? null;
+  const data = await authedFetchAPI<{ data: MerchantData | null }>('/merchant-profile', token);
+  return data.data ?? null;
 }
 
 export async function getMaterials(token?: string): Promise<MaterialData[]> {

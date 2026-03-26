@@ -123,10 +123,12 @@ export function SiteEditor({ site, materials }: Props) {
 
   return (
     <div className="flex flex-col flex-1 overflow-hidden">
-      {/* Strapi-style header */}
-      <div className="bg-white px-10 py-4 shrink-0 flex items-center justify-between" style={{ borderBottom: '1px solid #DCDCE4' }}>
+      {/* Header */}
+      <div
+        className="bg-white px-10 py-4 shrink-0 flex items-center justify-between"
+        style={{ borderBottom: '1px solid #DCDCE4' }}
+      >
         <div>
-          {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs mb-0.5" style={{ color: '#8E8EA9' }}>
             <span>商家後台</span>
             <span>/</span>
@@ -146,26 +148,29 @@ export function SiteEditor({ site, materials }: Props) {
         </div>
       </div>
 
-      {/* Body: left=form, right=sidebar */}
+      {/* Body */}
       <div className="flex flex-1 overflow-hidden" style={{ background: '#F6F6F9' }}>
 
         {/* Left: content form */}
         <div className="flex-1 overflow-y-auto px-10 py-8">
           {selectedBlock ? (
             <div className="max-w-2xl">
-              {/* Block header */}
-              <div className="bg-white rounded-sm mb-0" style={{ border: '1px solid #DCDCE4', borderBottom: 'none' }}>
-                <div className="px-6 py-4" style={{ borderBottom: '1px solid #DCDCE4', background: '#F6F6F9' }}>
-                  <div className="flex items-center gap-3">
-                    <CategoryBadge category={selectedBlock.materialCategory} />
-                    <div>
-                      <p className="font-semibold text-sm" style={{ color: '#32324D' }}>
-                        {selectedBlock.materialName || selectedBlock.materialCategory}
-                      </p>
-                      <p className="text-xs mt-0.5" style={{ color: '#8E8EA9' }}>
-                        {categoryLabels[selectedBlock.materialCategory] ?? selectedBlock.materialCategory}
-                      </p>
-                    </div>
+              <div
+                className="bg-white rounded-sm"
+                style={{ border: '1px solid #DCDCE4', borderBottom: 'none' }}
+              >
+                <div
+                  className="px-6 py-4 flex items-center gap-3"
+                  style={{ borderBottom: '1px solid #DCDCE4', background: '#F6F6F9' }}
+                >
+                  <CategoryBadge category={selectedBlock.materialCategory} />
+                  <div>
+                    <p className="font-semibold text-sm" style={{ color: '#32324D' }}>
+                      {selectedBlock.materialName || selectedBlock.materialCategory}
+                    </p>
+                    <p className="text-xs mt-0.5" style={{ color: '#8E8EA9' }}>
+                      {categoryLabels[selectedBlock.materialCategory] ?? selectedBlock.materialCategory}
+                    </p>
                   </div>
                 </div>
                 <div className="px-6 py-6">
@@ -189,18 +194,24 @@ export function SiteEditor({ site, materials }: Props) {
                     <path d="M9 3v18M15 3v18M3 9h18M3 15h18" strokeOpacity="0.5"/>
                   </svg>
                 </div>
-                <p className="font-medium" style={{ color: '#32324D' }}>選擇右側區塊來編輯內容</p>
-                <p className="text-sm mt-1" style={{ color: '#8E8EA9' }}>或點擊「新增區塊」加入設計模板</p>
+                <p className="font-medium" style={{ color: '#32324D' }}>點擊右側「新增區塊」開始設計</p>
+                <p className="text-sm mt-1" style={{ color: '#8E8EA9' }}>從模板庫選擇區塊加入您的網站</p>
               </div>
             </div>
           )}
         </div>
 
         {/* Right sidebar */}
-        <div className="w-72 shrink-0 overflow-y-auto flex flex-col" style={{ borderLeft: '1px solid #DCDCE4' }}>
-          {/* Section list panel */}
+        <div
+          className="w-72 shrink-0 overflow-y-auto flex flex-col"
+          style={{ borderLeft: '1px solid #DCDCE4' }}
+        >
+          {/* Section list */}
           <div className="bg-white" style={{ borderBottom: '1px solid #DCDCE4' }}>
-            <div className="px-4 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid #DCDCE4', background: '#F6F6F9' }}>
+            <div
+              className="px-4 py-3 flex items-center justify-between"
+              style={{ borderBottom: '1px solid #DCDCE4', background: '#F6F6F9' }}
+            >
               <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#666687' }}>
                 頁面區塊
               </p>
@@ -224,7 +235,7 @@ export function SiteEditor({ site, materials }: Props) {
             <div className="px-3 pb-3">
               <button
                 onClick={() => setShowPicker(true)}
-                className="w-full py-2 text-sm font-medium rounded-sm transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2 text-sm font-medium rounded-sm flex items-center justify-center gap-2"
                 style={{ color: '#4945FF', border: '1px dashed #C0BFFF', background: '#F0F0FF' }}
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -253,7 +264,7 @@ export function SiteEditor({ site, materials }: Props) {
   );
 }
 
-const categoryLabels: Record<string, string> = {
+export const categoryLabels: Record<string, string> = {
   Hero: '封面橫幅',
   Features: '特色介紹',
   ProductGrid: '產品展示',
@@ -311,7 +322,7 @@ function SaveButton({
     <button
       onClick={onClick}
       disabled={isPending}
-      className="px-4 py-2 text-sm font-medium text-white rounded-sm transition-colors disabled:opacity-60"
+      className="px-4 py-2 text-sm font-medium text-white rounded-sm disabled:opacity-60"
       style={{ background: bg }}
     >
       {label}
