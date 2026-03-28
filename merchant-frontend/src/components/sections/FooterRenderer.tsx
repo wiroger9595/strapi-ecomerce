@@ -2,63 +2,44 @@ import Image from 'next/image';
 import type { BlockData, MerchantData } from '@/lib/strapi';
 import { getStrapiMedia } from '@/lib/strapi';
 
-interface SocialLink {
-  platform: string;
-  url: string;
-}
+interface SocialLink { platform: string; url: string; }
+interface Props { block: BlockData; merchant?: MerchantData; }
 
 const platformIcons: Record<string, string> = {
-  Facebook: '📘', Instagram: '📷', Twitter: '🐦',
-  LinkedIn: '💼', YouTube: '🎬', Line: '💬', TikTok: '🎵',
+  Facebook: 'f', Instagram: 'ig', Twitter: 'tw', LinkedIn: 'in',
+  YouTube: 'yt', Line: 'L', TikTok: 'tk',
 };
-
-interface Props {
-  block: BlockData;
-  merchant?: MerchantData;
-}
 
 export function FooterRenderer({ block, merchant }: Props) {
   const c = block.content as { copyright?: string; socialLinks?: SocialLink[] } | undefined;
-  const links = c?.socialLinks || [];
+  const links = c?.socialLinks ?? [];
+  const logoUrl = merchant?.logo ? getStrapiMedia(merchant.logo.url) : null;
 
   return (
-    <footer className="bg-gray-900 text-white py-12 px-6">
+    <footer className="py-10 px-4 md:py-12 md:px-6" style={{ background: 'var(--color-heading, #1C1C37)' }}>
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-8 mb-8"
+          style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
           <div className="flex items-center gap-3">
-            {merchant?.logo && (
-              <Image
-                src={getStrapiMedia(merchant.logo.url) || ''}
-                alt={merchant.name}
-                width={40}
-                height={40}
-                className="rounded-full"
-              />
-            )}
-            <span className="text-xl font-semibold">{merchant?.name || ''}</span>
+            {logoUrl && <Image src={logoUrl} alt={merchant?.name || ''} width={36} height={36} className="rounded-lg object-contain" />}
+            <span className="text-lg font-semibold text-white">{merchant?.name || ''}</span>
           </div>
-
           {links.length > 0 && (
-            <div className="flex items-center gap-4">
-              {links.map((link, index) => (
-                <a
-                  key={index}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-2xl hover:opacity-80 transition-opacity"
-                  title={link.platform}
-                >
-                  {platformIcons[link.platform] || '🔗'}
+            <div className="flex items-center gap-3">
+              {links.map((link, i) => (
+                <a key={i} href={link.url} target="_blank" rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold text-white transition-opacity hover:opacity-80"
+                  style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)' }}
+                  title={link.platform}>
+                  {platformIcons[link.platform] ?? link.platform[0]}
                 </a>
               ))}
             </div>
           )}
         </div>
-
-        <div className="mt-8 pt-8 border-t border-gray-700 text-center text-gray-400 text-sm">
+        <p className="text-center text-sm" style={{ color: 'rgba(255,255,255,0.4)' }}>
           {c?.copyright || `© ${new Date().getFullYear()} ${merchant?.name || ''}. All rights reserved.`}
-        </div>
+        </p>
       </div>
     </footer>
   );

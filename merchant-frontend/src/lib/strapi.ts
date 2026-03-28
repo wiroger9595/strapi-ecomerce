@@ -101,6 +101,7 @@ export type MaterialCategory =
   | 'Footer';
 
 export interface StrapiMedia {
+  id?: number;
   url: string;
   alternativeText?: string;
   width?: number;

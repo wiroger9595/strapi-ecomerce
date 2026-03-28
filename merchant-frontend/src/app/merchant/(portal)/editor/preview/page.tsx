@@ -49,8 +49,8 @@ export default async function PreviewPage() {
           </a>
         )}
       </div>
-      <div className="pt-12">
-        <main className="min-h-screen">
+      <div className="flex-1 overflow-y-auto pt-12">
+        <main>
           {site.sections?.map((block: BlockData, index: number) => (
             <SectionRenderer
               key={`${block.material?.Category}-${index}`}

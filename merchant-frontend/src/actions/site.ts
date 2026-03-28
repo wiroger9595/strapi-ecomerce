@@ -8,6 +8,7 @@ const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337'
 interface SectionPayload {
   material: string;
   content: Record<string, unknown>;
+  images: number[];
 }
 
 interface UpdateSitePayload {
@@ -40,6 +41,15 @@ export async function updateSiteAction(
     const text = await res.text();
     throw new Error(`儲存失敗 (${res.status}): ${text}`);
   }
+
+  // Publish so the public site URL is accessible
+  await fetch(`${STRAPI_URL}/api/merchant-sites/${documentId}/actions/publish`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
   return res.json();
 }

@@ -3,6 +3,7 @@ import { getMerchantSiteBySlug, type BlockData } from '@/lib/strapi';
 import { generateThemeCSS } from '@/lib/theme';
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
 import { DefaultMerchantPage } from '@/components/sections/DefaultMerchantPage';
+import { SiteNavbar } from '@/components/sections/SiteNavbar';
 
 export const revalidate = 60;
 
@@ -45,6 +46,7 @@ export default async function SitePage({ params }: Props) {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: themeCSS }} />
+      <SiteNavbar merchant={site.merchant} siteTitle={site.title} />
       <main className="min-h-screen">
         {validSections.map((block: BlockData, index: number) => (
           <SectionRenderer
