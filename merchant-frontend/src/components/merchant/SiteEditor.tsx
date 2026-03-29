@@ -27,6 +27,8 @@ import { SectionList } from './SectionList';
 import { ContentForm } from './ContentForm';
 import { MaterialPickerModal } from './MaterialPickerModal';
 import { ThemePanel } from './ThemePanel';
+import { SeoPanel, type SeoConfig } from './SeoPanel';
+import { TrackingPanel, type TrackingConfig } from './TrackingPanel';
 import { LivePreview } from './LivePreview';
 
 export interface EditorBlock {
@@ -59,6 +61,11 @@ export function SiteEditor({ site, merchant, materials }: Props) {
   );
 
   const [theme, setTheme] = useState<ThemeConfig>(site.theme ?? {});
+  const [seo, setSeo] = useState<SeoConfig>({
+    metaTitle: site.seo?.metaTitle ?? '',
+    metaDescription: site.seo?.metaDescription ?? '',
+  });
+  const [tracking, setTracking] = useState<TrackingConfig>(site.tracking ?? {});
   const [selectedIndex, setSelectedIndex] = useState<number | null>(
     blocks.length > 0 ? 0 : null,
   );
@@ -142,6 +149,8 @@ export function SiteEditor({ site, merchant, materials }: Props) {
             images: b.images.filter(img => img.id > 0).map(img => img.id),
           })),
           theme,
+          seo,
+          tracking,
         });
         setSaveStatus('saved');
         setTimeout(() => setSaveStatus('idle'), 2500);
@@ -348,6 +357,16 @@ export function SiteEditor({ site, merchant, materials }: Props) {
             <div style={{ borderTop: '1px solid #DCDCE4' }}>
               <ThemePanel theme={theme} onChange={setTheme} />
             </div>
+
+            {/* SEO panel */}
+            <div style={{ borderTop: '1px solid #DCDCE4' }}>
+              <SeoPanel seo={seo} onChange={setSeo} />
+            </div>
+
+            {/* Tracking panel */}
+            <div style={{ borderTop: '1px solid #DCDCE4' }}>
+              <TrackingPanel tracking={tracking} onChange={setTracking} />
+            </div>
           </div>
         </div>
       </DndContext>
@@ -372,6 +391,7 @@ export const categoryLabels: Record<string, string> = {
   CTA: '行動呼籲',
   Contact: '聯絡資訊',
   Footer: '頁尾',
+  Banner: '廣告橫幅',
 };
 
 const categoryColors: Record<string, { bg: string; text: string }> = {
@@ -383,6 +403,7 @@ const categoryColors: Record<string, { bg: string; text: string }> = {
   CTA:          { bg: '#FFE8CC', text: '#B35C00' },
   Contact:      { bg: '#E8F5E9', text: '#1B5E20' },
   Footer:       { bg: '#F3F4F6', text: '#374151' },
+  Banner:       { bg: '#FFF3E0', text: '#E65100' },
 };
 
 export function CategoryBadge({ category }: { category: string }) {

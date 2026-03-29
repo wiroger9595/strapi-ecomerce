@@ -6,6 +6,7 @@ import { TestimonialsRenderer } from './TestimonialsRenderer';
 import { CTARenderer } from './CTARenderer';
 import { ContactRenderer } from './ContactRenderer';
 import { FooterRenderer } from './FooterRenderer';
+import { BannerRenderer } from './BannerRenderer';
 
 interface Props {
   block: BlockData;
@@ -32,6 +33,8 @@ export function SectionRenderer({ block, merchant }: Props) {
       return <ContactRenderer block={block} />;
     case 'Footer':
       return <FooterRenderer block={block} merchant={merchant} />;
+    case 'Banner':
+      return <BannerRenderer block={block} />;
     default:
       return null;
   }

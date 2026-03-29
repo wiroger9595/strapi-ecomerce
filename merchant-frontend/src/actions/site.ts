@@ -11,9 +11,23 @@ interface SectionPayload {
   images: number[];
 }
 
+interface SeoPayload {
+  metaTitle?: string;
+  metaDescription?: string;
+}
+
+interface TrackingPayload {
+  facebookPixelId?: string;
+  googleAnalyticsId?: string;
+  googleTagManagerId?: string;
+  lineTagId?: string;
+}
+
 interface UpdateSitePayload {
   sections: SectionPayload[];
   theme: ThemeConfig;
+  seo?: SeoPayload;
+  tracking?: TrackingPayload;
 }
 
 export async function updateSiteAction(
@@ -33,6 +47,8 @@ export async function updateSiteAction(
       data: {
         sections: payload.sections,
         theme: payload.theme,
+        ...(payload.seo ? { seo: payload.seo } : {}),
+        ...(payload.tracking !== undefined ? { tracking: payload.tracking } : {}),
       },
     }),
   });

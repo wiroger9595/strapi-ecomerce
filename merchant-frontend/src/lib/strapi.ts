@@ -63,6 +63,7 @@ export async function getMerchantSiteBySlug(slug: string) {
           images: true,
         },
       },
+      tracking: true,
     },
   });
   return data.data?.[0] ?? null;
@@ -98,7 +99,8 @@ export type MaterialCategory =
   | 'Testimonials'
   | 'CTA'
   | 'Contact'
-  | 'Footer';
+  | 'Footer'
+  | 'Banner';
 
 export interface StrapiMedia {
   id?: number;
@@ -153,4 +155,10 @@ export interface MerchantSiteData {
   theme?: ThemeConfig;
   sections?: BlockData[];
   seo?: { metaTitle?: string; metaDescription?: string; shareImage?: StrapiMedia };
+  tracking?: {
+    facebookPixelId?: string;
+    googleAnalyticsId?: string;
+    googleTagManagerId?: string;
+    lineTagId?: string;
+  };
 }

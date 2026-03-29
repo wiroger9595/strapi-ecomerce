@@ -616,6 +616,7 @@ export interface ApiMaterialMaterial extends Struct.CollectionTypeSchema {
         'CTA',
         'Contact',
         'Footer',
+        'Banner',
       ]
     >;
     Config: Schema.Attribute.JSON & Schema.Attribute.DefaultTo<{}>;
@@ -666,6 +667,7 @@ export interface ApiMerchantSiteMerchantSite
     slug: Schema.Attribute.UID<'title'>;
     theme: Schema.Attribute.JSON;
     title: Schema.Attribute.String & Schema.Attribute.Required;
+    tracking: Schema.Attribute.JSON;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

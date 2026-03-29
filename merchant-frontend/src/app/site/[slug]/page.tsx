@@ -4,6 +4,7 @@ import { generateThemeCSS } from '@/lib/theme';
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
 import { DefaultMerchantPage } from '@/components/sections/DefaultMerchantPage';
 import { SiteNavbar } from '@/components/sections/SiteNavbar';
+import { TrackingScripts } from '@/components/sections/TrackingScripts';
 
 export const revalidate = 60;
 
@@ -45,6 +46,7 @@ export default async function SitePage({ params }: Props) {
 
   return (
     <>
+      <TrackingScripts tracking={site.tracking} />
       <style dangerouslySetInnerHTML={{ __html: themeCSS }} />
       <SiteNavbar merchant={site.merchant} siteTitle={site.title} />
       <main className="min-h-screen">
