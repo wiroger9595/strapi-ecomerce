@@ -606,19 +606,7 @@ export interface ApiMaterialMaterial extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    Category: Schema.Attribute.Enumeration<
-      [
-        'Hero',
-        'Features',
-        'ProductGrid',
-        'Gallery',
-        'Testimonials',
-        'CTA',
-        'Contact',
-        'Footer',
-        'Banner',
-      ]
-    >;
+    Category: Schema.Attribute.String;
     Config: Schema.Attribute.JSON & Schema.Attribute.DefaultTo<{}>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &

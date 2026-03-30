@@ -4,7 +4,7 @@ import type { EditorBlock } from './SiteEditor';
 import type { MerchantData, ThemeConfig, BlockData } from '@/lib/strapi';
 import { generateThemeCSS } from '@/lib/theme';
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
-import { categoryLabels } from './SiteEditor';
+import { getTemplateLabel } from '@/lib/templateRegistry';
 
 function toBlockData(block: EditorBlock): BlockData {
   return {
@@ -71,7 +71,7 @@ export function LivePreview({ blocks, merchant, theme, selectedIndex, onSelect }
                     opacity: isSelected ? 1 : 0,
                   }}
                 >
-                  {categoryLabels[block.materialCategory] ?? block.materialCategory}
+                  {getTemplateLabel(block.materialCategory)}
                 </div>
 
                 {/* Hover overlay */}

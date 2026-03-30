@@ -91,16 +91,7 @@ export async function getMaterials(token?: string): Promise<MaterialData[]> {
 
 // --- Types ---
 
-export type MaterialCategory =
-  | 'Hero'
-  | 'Features'
-  | 'ProductGrid'
-  | 'Gallery'
-  | 'Testimonials'
-  | 'CTA'
-  | 'Contact'
-  | 'Footer'
-  | 'Banner';
+export type MaterialCategory = string;
 
 export interface StrapiMedia {
   id?: number;

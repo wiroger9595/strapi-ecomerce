@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { BlockData, MerchantData } from '@/lib/strapi';
 import { HeroRenderer } from './HeroRenderer';
 import { FeaturesRenderer } from './FeaturesRenderer';
@@ -7,35 +8,30 @@ import { CTARenderer } from './CTARenderer';
 import { ContactRenderer } from './ContactRenderer';
 import { FooterRenderer } from './FooterRenderer';
 import { BannerRenderer } from './BannerRenderer';
+import { NavbarRenderer } from './NavbarRenderer';
 
 interface Props {
   block: BlockData;
   merchant?: MerchantData;
 }
 
-export function SectionRenderer({ block, merchant }: Props) {
-  const category = block.material?.Category;
+type RenderFn = (props: Props) => ReactNode;
 
-  switch (category) {
-    case 'Hero':
-      return <HeroRenderer block={block} merchant={merchant} />;
-    case 'Features':
-      return <FeaturesRenderer block={block} />;
-    case 'ProductGrid':
-      return <FeaturesRenderer block={block} />;
-    case 'Gallery':
-      return <GalleryRenderer block={block} />;
-    case 'Testimonials':
-      return <TestimonialsRenderer block={block} />;
-    case 'CTA':
-      return <CTARenderer block={block} />;
-    case 'Contact':
-      return <ContactRenderer block={block} />;
-    case 'Footer':
-      return <FooterRenderer block={block} merchant={merchant} />;
-    case 'Banner':
-      return <BannerRenderer block={block} />;
-    default:
-      return null;
-  }
+const rendererMap: Record<string, RenderFn> = {
+  Hero:         ({ block, merchant }) => <HeroRenderer block={block} merchant={merchant} />,
+  Features:     ({ block })           => <FeaturesRenderer block={block} />,
+  ProductGrid:  ({ block })           => <FeaturesRenderer block={block} />,
+  Gallery:      ({ block })           => <GalleryRenderer block={block} />,
+  Testimonials: ({ block })           => <TestimonialsRenderer block={block} />,
+  CTA:          ({ block })           => <CTARenderer block={block} />,
+  Contact:      ({ block })           => <ContactRenderer block={block} />,
+  Footer:       ({ block, merchant }) => <FooterRenderer block={block} merchant={merchant} />,
+  Banner:       ({ block })           => <BannerRenderer block={block} />,
+  Navbar:       ({ block, merchant }) => <NavbarRenderer block={block} merchant={merchant} />,
+};
+
+export function SectionRenderer({ block, merchant }: Props) {
+  const category = block.material?.Category ?? '';
+  const render = rendererMap[category];
+  return render ? <>{render({ block, merchant })}</> : null;
 }

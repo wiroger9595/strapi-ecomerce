@@ -16,6 +16,7 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import { updateSiteAction } from '@/actions/site';
+import { getTemplateLabel, getTemplateColor, getDefaultContent } from '@/lib/templateRegistry';
 import type {
   MerchantSiteData,
   MerchantData,
@@ -69,6 +70,7 @@ export function SiteEditor({ site, merchant, materials }: Props) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(
     blocks.length > 0 ? 0 : null,
   );
+  const [rightTab, setRightTab] = useState<'block' | 'theme' | 'seo' | 'tracking'>('block');
   const [showPicker, setShowPicker] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saved' | 'error'>('idle');
@@ -111,6 +113,11 @@ export function SiteEditor({ site, merchant, materials }: Props) {
     }
   };
 
+  const handleSelectBlock = (index: number) => {
+    setSelectedIndex(index);
+    setRightTab('block');
+  };
+
   const handleAddMaterial = (material: MaterialData) => {
     const newBlock: EditorBlock = {
       _key: `block-new-${Date.now()}`,
@@ -118,12 +125,13 @@ export function SiteEditor({ site, merchant, materials }: Props) {
       materialName: material.Name,
       materialCategory: material.Category,
       materialThumbnailUrl: material.Thumbnail?.url,
-      content: {},
+      content: getDefaultContent(material.Category),
       images: [],
     };
     const next = [...blocks, newBlock];
     setBlocks(next);
     setSelectedIndex(next.length - 1);
+    setRightTab('block');
     setShowPicker(false);
   };
 
@@ -224,7 +232,7 @@ export function SiteEditor({ site, merchant, materials }: Props) {
                 <SectionList
                   blocks={blocks}
                   selectedIndex={selectedIndex}
-                  onSelect={setSelectedIndex}
+                  onSelect={handleSelectBlock}
                   onDelete={handleDelete}
                 />
               </SortableContext>
@@ -252,7 +260,7 @@ export function SiteEditor({ site, merchant, materials }: Props) {
               merchant={merchant}
               theme={theme}
               selectedIndex={selectedIndex}
-              onSelect={setSelectedIndex}
+              onSelect={handleSelectBlock}
             />
 
             {/* Left panel toggle tab */}
@@ -312,7 +320,7 @@ export function SiteEditor({ site, merchant, materials }: Props) {
             </button>
           </div>
 
-          {/* RIGHT: Content form + Theme */}
+          {/* RIGHT: Tabbed panel */}
           <div
             className="shrink-0 flex flex-col overflow-hidden"
             style={{
@@ -322,50 +330,62 @@ export function SiteEditor({ site, merchant, materials }: Props) {
               background: 'white',
             }}
           >
-            {/* Content form */}
+            {/* Tab bar */}
+            <div className="shrink-0 flex" style={{ borderBottom: '1px solid #DCDCE4', background: '#F6F6F9' }}>
+              {([
+                { key: 'block',    label: '區塊' },
+                { key: 'theme',    label: '主題' },
+                { key: 'seo',      label: 'SEO' },
+                { key: 'tracking', label: '追蹤' },
+              ] as { key: typeof rightTab; label: string }[]).map(tab => (
+                <button
+                  key={tab.key}
+                  onClick={() => setRightTab(tab.key)}
+                  className="flex-1 py-2.5 text-xs font-semibold transition-colors"
+                  style={{
+                    color: rightTab === tab.key ? '#4945FF' : '#8E8EA9',
+                    borderBottom: rightTab === tab.key ? '2px solid #4945FF' : '2px solid transparent',
+                    background: 'transparent',
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Tab content */}
             <div className="flex-1 overflow-y-auto">
-              {selectedBlock ? (
-                <>
-                  {/* Block header */}
-                  <div
-                    className="px-4 py-3 flex items-center gap-2.5 shrink-0"
-                    style={{ borderBottom: '1px solid #DCDCE4', background: '#F6F6F9' }}
-                  >
-                    <CategoryBadge category={selectedBlock.materialCategory} />
-                    <p className="text-sm font-semibold truncate" style={{ color: '#32324D' }}>
-                      {selectedBlock.materialName || selectedBlock.materialCategory}
-                    </p>
+              {rightTab === 'block' && (
+                selectedBlock ? (
+                  <>
+                    <div
+                      className="px-4 py-3 flex items-center gap-2.5 shrink-0"
+                      style={{ borderBottom: '1px solid #DCDCE4', background: '#F6F6F9' }}
+                    >
+                      <CategoryBadge category={selectedBlock.materialCategory} />
+                      <p className="text-sm font-semibold truncate" style={{ color: '#32324D' }}>
+                        {selectedBlock.materialName || selectedBlock.materialCategory}
+                      </p>
+                    </div>
+                    <div className="px-4 py-4">
+                      <ContentForm
+                        category={selectedBlock.materialCategory}
+                        content={selectedBlock.content}
+                        onChange={content => handleContentChange(selectedIndex!, content)}
+                        images={selectedBlock.images}
+                        onImagesChange={images => handleImagesChange(selectedIndex!, images)}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-40 px-4 text-center">
+                    <p className="text-xs" style={{ color: '#8E8EA9' }}>點擊左側預覽區塊<br/>或新增區塊開始編輯</p>
                   </div>
-                  <div className="px-4 py-4">
-                    <ContentForm
-                      category={selectedBlock.materialCategory}
-                      content={selectedBlock.content}
-                      onChange={content => handleContentChange(selectedIndex!, content)}
-                      images={selectedBlock.images}
-                      onImagesChange={images => handleImagesChange(selectedIndex!, images)}
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className="flex flex-col items-center justify-center h-40 px-4 text-center">
-                  <p className="text-xs" style={{ color: '#8E8EA9' }}>點擊左側預覽區塊<br/>或新增區塊開始編輯</p>
-                </div>
+                )
               )}
-            </div>
-
-            {/* Theme panel */}
-            <div style={{ borderTop: '1px solid #DCDCE4' }}>
-              <ThemePanel theme={theme} onChange={setTheme} />
-            </div>
-
-            {/* SEO panel */}
-            <div style={{ borderTop: '1px solid #DCDCE4' }}>
-              <SeoPanel seo={seo} onChange={setSeo} />
-            </div>
-
-            {/* Tracking panel */}
-            <div style={{ borderTop: '1px solid #DCDCE4' }}>
-              <TrackingPanel tracking={tracking} onChange={setTracking} />
+              {rightTab === 'theme' && <ThemePanel theme={theme} onChange={setTheme} />}
+              {rightTab === 'seo' && <SeoPanel seo={seo} onChange={setSeo} />}
+              {rightTab === 'tracking' && <TrackingPanel tracking={tracking} onChange={setTracking} />}
             </div>
           </div>
         </div>
@@ -382,38 +402,14 @@ export function SiteEditor({ site, merchant, materials }: Props) {
   );
 }
 
-export const categoryLabels: Record<string, string> = {
-  Hero: '封面橫幅',
-  Features: '特色介紹',
-  ProductGrid: '產品展示',
-  Gallery: '圖片藝廊',
-  Testimonials: '數字成績',
-  CTA: '行動呼籲',
-  Contact: '聯絡資訊',
-  Footer: '頁尾',
-  Banner: '廣告橫幅',
-};
-
-const categoryColors: Record<string, { bg: string; text: string }> = {
-  Hero:         { bg: '#EAE9FF', text: '#4945FF' },
-  Features:     { bg: '#FFF3CD', text: '#73530C' },
-  ProductGrid:  { bg: '#EAFBE7', text: '#328048' },
-  Gallery:      { bg: '#F0F8FF', text: '#1A6DB5' },
-  Testimonials: { bg: '#FFF0F3', text: '#D02B20' },
-  CTA:          { bg: '#FFE8CC', text: '#B35C00' },
-  Contact:      { bg: '#E8F5E9', text: '#1B5E20' },
-  Footer:       { bg: '#F3F4F6', text: '#374151' },
-  Banner:       { bg: '#FFF3E0', text: '#E65100' },
-};
-
 export function CategoryBadge({ category }: { category: string }) {
-  const c = categoryColors[category] ?? { bg: '#F3F4F6', text: '#374151' };
+  const c = getTemplateColor(category);
   return (
     <span
       className="text-xs font-semibold px-2 py-0.5 rounded-sm shrink-0"
       style={{ background: c.bg, color: c.text }}
     >
-      {categoryLabels[category] ?? category}
+      {getTemplateLabel(category)}
     </span>
   );
 }

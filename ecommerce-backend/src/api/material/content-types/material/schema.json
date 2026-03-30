@@ -15,18 +15,7 @@
       "type": "string"
     },
     "Category": {
-      "type": "enumeration",
-      "enum": [
-        "Hero",
-        "Features",
-        "ProductGrid",
-        "Gallery",
-        "Testimonials",
-        "CTA",
-        "Contact",
-        "Footer",
-        "Banner"
-      ]
+      "type": "string"
     },
     "Thumbnail": {
       "type": "media",

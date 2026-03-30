@@ -44,11 +44,13 @@ export default async function SitePage({ params }: Props) {
     return <DefaultMerchantPage merchant={site.merchant} siteName={site.title} images={allImages} />;
   }
 
+  const hasNavbar = validSections.some((b: BlockData) => b.material?.Category === 'Navbar');
+
   return (
     <>
       <TrackingScripts tracking={site.tracking} />
       <style dangerouslySetInnerHTML={{ __html: themeCSS }} />
-      <SiteNavbar merchant={site.merchant} siteTitle={site.title} />
+      {!hasNavbar && <SiteNavbar merchant={site.merchant} siteTitle={site.title} />}
       <main className="min-h-screen">
         {validSections.map((block: BlockData, index: number) => (
           <SectionRenderer
