@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import type { BlockData, MerchantData } from '@/lib/strapi';
-import { getStrapiMedia } from '@/lib/strapi';
+import { getStrapiMedia, isVideoUrl } from '@/lib/strapi';
 
 interface Props { block: BlockData; merchant?: MerchantData; }
 
@@ -27,7 +27,7 @@ export function HeroRenderer({ block, merchant }: Props) {
           {c.subtitle}
         </p>
       )}
-      <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6" style={{ color: 'var(--color-heading, #1C1C37)' }}>
+      <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-6" style={{ color: 'var(--color-heading, #1C1C37)' }}>
         {c?.title || merchant?.name || '歡迎'}
       </h1>
       {c?.description && (
@@ -64,16 +64,22 @@ export function HeroRenderer({ block, merchant }: Props) {
     </div>
   );
 
+  const isVideo = imgUrl ? isVideoUrl(imgUrl) : false;
+
   const ImageBlock = ({ className = '' }: { className?: string }) => (
     <div className={`flex justify-center ${className}`}>
       {imgUrl ? (
         <div className="relative w-full max-w-md aspect-square rounded-xl overflow-hidden">
-          <Image src={imgUrl} alt={c?.title || ''} fill className="object-contain" />
+          {isVideo ? (
+            <video src={imgUrl} className="w-full h-full object-contain" autoPlay muted loop playsInline />
+          ) : (
+            <Image src={imgUrl} alt={c?.title || ''} fill className="object-contain" />
+          )}
         </div>
       ) : (
         <div className="w-full max-w-md aspect-square rounded-xl flex items-center justify-center"
           style={{ background: '#F5F7FA', border: '2px dashed #DCDCE4' }}>
-          <p className="text-sm" style={{ color: '#8E8EA9' }}>上傳圖片</p>
+          <p className="text-sm" style={{ color: '#8E8EA9' }}>上傳圖片或影片</p>
         </div>
       )}
     </div>
@@ -81,8 +87,8 @@ export function HeroRenderer({ block, merchant }: Props) {
 
   if (layout === 'centered') {
     return (
-      <section className="min-h-[60vh] md:min-h-[80vh] flex flex-col items-center justify-center px-4 py-12 md:px-6 md:py-20 bg-white">
-        <div className="max-w-6xl mx-auto w-full flex flex-col items-center gap-10">
+      <section className="min-h-[60vh] md:min-h-[80vh] flex flex-col items-center justify-center px-5 py-12 sm:px-8 md:py-20 lg:px-12 bg-white">
+        <div className="max-w-5xl mx-auto w-full flex flex-col items-center gap-10">
           <TextBlock />
           <ImageBlock className="w-full max-w-lg" />
         </div>
@@ -91,12 +97,12 @@ export function HeroRenderer({ block, merchant }: Props) {
   }
 
   return (
-    <section className="min-h-[60vh] md:min-h-[80vh] flex items-center px-4 py-12 md:px-6 md:py-20 bg-white">
-      <div className="max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+    <section className="min-h-[60vh] md:min-h-[80vh] flex items-center px-5 py-12 sm:px-8 md:py-20 lg:px-12 bg-white">
+      <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
         {layout === 'split-left' ? (
           <>
-            <ImageBlock />
-            <TextBlock />
+            <div className="order-2 md:order-1"><ImageBlock /></div>
+            <div className="order-1 md:order-2"><TextBlock /></div>
           </>
         ) : (
           <>

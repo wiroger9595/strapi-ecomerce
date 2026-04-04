@@ -8,7 +8,7 @@ export interface SectionsBlock extends Struct.ComponentSchema {
   };
   attributes: {
     content: Schema.Attribute.JSON;
-    images: Schema.Attribute.Media<'images', true>;
+    images: Schema.Attribute.Media<'images' | 'videos', true>;
     material: Schema.Attribute.Relation<'oneToOne', 'api::material.material'>;
   };
 }

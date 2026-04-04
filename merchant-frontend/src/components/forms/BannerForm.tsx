@@ -79,7 +79,7 @@ export function BannerForm({ content, onChange }: FormProps) {
             </button>
           </div>
         ) : (
-          <ImageUploader images={[]} onChange={imgs => { if (imgs[0]) setImage(imgs[0]); }} label="" multiple={false} />
+          <ImageUploader images={[]} onChange={imgs => { if (imgs[0]) setImage(imgs[0]); }} label="" multiple={false} acceptVideo />
         )}
       </div>
 

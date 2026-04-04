@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import type { BlockData } from '@/lib/strapi';
-import { getStrapiMedia } from '@/lib/strapi';
+import { getStrapiMedia, isVideoUrl } from '@/lib/strapi';
 
 interface Stat { label: string; value: string; }
 interface Props { block: BlockData; }
@@ -11,10 +11,10 @@ export function GalleryRenderer({ block }: Props) {
   const stats = c?.stats ?? [];
 
   return (
-    <section className="py-12 px-4 md:py-20 md:px-6 bg-white">
-      <div className="max-w-6xl mx-auto">
+    <section className="py-12 px-5 sm:px-8 md:py-20 lg:px-12 bg-white">
+      <div className="max-w-5xl mx-auto">
         {c?.title && (
-          <h2 className="text-3xl font-bold mb-3 text-right"
+          <h2 className="text-2xl sm:text-3xl font-bold mb-3 text-right"
             style={{ color: 'var(--color-primary, #E8820C)' }}>
             {c.title}
           </h2>
@@ -28,10 +28,16 @@ export function GalleryRenderer({ block }: Props) {
             {images.map((img, i) => {
               const url = getStrapiMedia(img.url);
               if (!url) return null;
+              const video = isVideoUrl(img.url);
               return (
                 <div key={i} className="relative aspect-square rounded-lg overflow-hidden group">
-                  <Image src={url} alt={img.alternativeText || `圖片 ${i + 1}`} fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                  {video ? (
+                    <video src={url} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      autoPlay muted loop playsInline />
+                  ) : (
+                    <Image src={url} alt={img.alternativeText || `圖片 ${i + 1}`} fill
+                      className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                  )}
                 </div>
               );
             })}

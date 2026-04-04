@@ -10,8 +10,8 @@ export function GalleryForm({ content, onChange, images, onImagesChange }: FormP
 
   return (
     <div>
-      <ImageUploader images={images} onChange={onImagesChange} label="藝廊圖片"
-        hint="可上傳多張，依序排列顯示" multiple />
+      <ImageUploader images={images} onChange={onImagesChange} label="藝廊圖片 / 影片"
+        hint="可上傳多張（圖片或影片），依序排列顯示" multiple acceptVideo />
       <Divider />
       <Field label="標題">
         <Input value={(content.title as string) ?? ''} onChange={v => set('title', v)} placeholder="精選案例" />

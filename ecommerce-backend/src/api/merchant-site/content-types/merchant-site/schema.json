@@ -41,6 +41,12 @@
     },
     "tracking": {
       "type": "json"
+    },
+    "pages": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::merchant-page.merchant-page",
+      "mappedBy": "site"
     }
   }
 }

@@ -73,8 +73,8 @@ export function HeroForm({ content, onChange, images, onImagesChange }: FormProp
         />
       )}
       <Divider />
-      <ImageUploader images={images} onChange={onImagesChange} label="主視覺圖片"
-        hint="建議尺寸 800×600，顯示於封面右側或下方" multiple={false} />
+      <ImageUploader images={images} onChange={onImagesChange} label="主視覺圖片 / 影片"
+        hint="支援圖片（jpg/png/webp）或影片（mp4/webm），顯示於封面右側或下方" multiple={false} acceptVideo />
       <Divider />
       <Field label="標題">
         <Input value={(content.title as string) ?? ''} onChange={v => set('title', v)} placeholder="歡迎來到我們的網站" />

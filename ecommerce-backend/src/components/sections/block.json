@@ -17,7 +17,7 @@
     "images": {
       "type": "media",
       "multiple": true,
-      "allowedTypes": ["images"]
+      "allowedTypes": ["images", "videos"]
     }
   }
 }

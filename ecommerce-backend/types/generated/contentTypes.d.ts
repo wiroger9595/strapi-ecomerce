@@ -626,6 +626,44 @@ export interface ApiMaterialMaterial extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiMerchantPageMerchantPage
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'merchant_pages';
+  info: {
+    description: '\u5546\u5BB6\u7DB2\u7AD9\u7684\u55AE\u4E00\u9801\u9762\uFF08\u591A\u9801\u9762\u652F\u63F4\uFF09';
+    displayName: 'MerchantPage';
+    pluralName: 'merchant-pages';
+    singularName: 'merchant-page';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::merchant-page.merchant-page'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    sections: Schema.Attribute.Component<'sections.block', true>;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    site: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::merchant-site.merchant-site'
+    >;
+    slug: Schema.Attribute.UID<'title'>;
+    sortOrder: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiMerchantSiteMerchantSite
   extends Struct.CollectionTypeSchema {
   collectionName: 'merchant_sites';
@@ -649,6 +687,10 @@ export interface ApiMerchantSiteMerchantSite
     > &
       Schema.Attribute.Private;
     merchant: Schema.Attribute.Relation<'oneToOne', 'api::merchant.merchant'>;
+    pages: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::merchant-page.merchant-page'
+    >;
     publishedAt: Schema.Attribute.DateTime;
     sections: Schema.Attribute.Component<'sections.block', true>;
     seo: Schema.Attribute.Component<'shared.seo', false>;
@@ -1249,6 +1291,7 @@ declare module '@strapi/strapi' {
       'api::category.category': ApiCategoryCategory;
       'api::global.global': ApiGlobalGlobal;
       'api::material.material': ApiMaterialMaterial;
+      'api::merchant-page.merchant-page': ApiMerchantPageMerchantPage;
       'api::merchant-site.merchant-site': ApiMerchantSiteMerchantSite;
       'api::merchant.merchant': ApiMerchantMerchant;
       'api::page.page': ApiPagePage;

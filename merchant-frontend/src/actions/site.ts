@@ -23,10 +23,10 @@ interface TrackingPayload {
   lineTagId?: string;
 }
 
+// ── Site-level (theme + tracking only) ─────────────────────────────────────
+
 interface UpdateSitePayload {
-  sections: SectionPayload[];
   theme: ThemeConfig;
-  seo?: SeoPayload;
   tracking?: TrackingPayload;
 }
 
@@ -45,9 +45,7 @@ export async function updateSiteAction(
     },
     body: JSON.stringify({
       data: {
-        sections: payload.sections,
         theme: payload.theme,
-        ...(payload.seo ? { seo: payload.seo } : {}),
         ...(payload.tracking !== undefined ? { tracking: payload.tracking } : {}),
       },
     }),
@@ -58,14 +56,103 @@ export async function updateSiteAction(
     throw new Error(`儲存失敗 (${res.status}): ${text}`);
   }
 
-  // Publish so the public site URL is accessible
   await fetch(`${STRAPI_URL}/api/merchant-sites/${documentId}/actions/publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+  });
+
+  return res.json();
+}
+
+// ── Page CRUD ───────────────────────────────────────────────────────────────
+
+interface UpdatePagePayload {
+  sections: SectionPayload[];
+  seo?: SeoPayload;
+}
+
+export async function updatePageAction(
+  pageDocumentId: string,
+  payload: UpdatePagePayload,
+) {
+  const token = await getSessionToken();
+  if (!token) throw new Error('未授權');
+
+  const res = await fetch(`${STRAPI_URL}/api/my-pages/${pageDocumentId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      sections: payload.sections,
+      ...(payload.seo ? { seo: payload.seo } : {}),
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`頁面儲存失敗 (${res.status}): ${text}`);
+  }
+
+  return res.json();
+}
+
+interface CreatePagePayload {
+  title: string;
+  slug: string;
+  sortOrder: number;
+  siteDocumentId: string;
+}
+
+export async function createPageAction(payload: CreatePagePayload) {
+  const token = await getSessionToken();
+  if (!token) throw new Error('未授權');
+
+  const res = await fetch(`${STRAPI_URL}/api/my-pages`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
+    body: JSON.stringify({
+      title: payload.title,
+      slug: payload.slug,
+      sortOrder: payload.sortOrder,
+    }),
   });
 
-  return res.json();
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`新增頁面失敗 (${res.status}): ${text}`);
+  }
+
+  const json = await res.json();
+  return json.data as { documentId: string; title: string; slug: string; sortOrder: number };
+}
+
+export async function deletePageAction(pageDocumentId: string) {
+  const token = await getSessionToken();
+  if (!token) throw new Error('未授權');
+
+  const res = await fetch(`${STRAPI_URL}/api/my-pages/${pageDocumentId}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`刪除頁面失敗 (${res.status}): ${text}`);
+  }
+}
+
+export async function updatePageOrderAction(pageDocumentId: string, sortOrder: number) {
+  const token = await getSessionToken();
+  if (!token) throw new Error('未授權');
+
+  await fetch(`${STRAPI_URL}/api/my-pages/${pageDocumentId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ sortOrder }),
+  });
 }

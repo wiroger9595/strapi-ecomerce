@@ -18,13 +18,49 @@ const NavIcon = ({ style }: { style: 'white' | 'dark' | 'transparent' | 'brand' 
   );
 };
 
-type NavLink = { label: string; url: string; hasDropdown?: boolean };
+type NavGrandchild = { label: string; url: string };
+type NavChild = { label: string; url: string; hasDropdown?: boolean; children?: NavGrandchild[] };
+type NavLink  = { label: string; url: string; hasDropdown?: boolean; children?: NavChild[] };
 
 export function NavbarForm({ content, onChange }: FormProps) {
   const set = (key: string, value: unknown) => onChange({ ...content, [key]: value });
   const toggle = (key: string) => set(key, !content[key]);
   const links = (content.links as NavLink[]) ?? [];
   const navStyle = (content.style as string) ?? 'white';
+  const height = (content.height as number) ?? 100;
+
+  // ── L1 helpers ──────────────────────────────────────────────────
+  const updateLink = (i: number, patch: Partial<NavLink>) => {
+    const u = [...links]; u[i] = { ...u[i], ...patch }; set('links', u);
+  };
+
+  // ── L2 helpers ──────────────────────────────────────────────────
+  const addChild = (i: number) => {
+    updateLink(i, { children: [...(links[i].children ?? []), { label: '', url: '' }] });
+  };
+  const updateChild = (i: number, ci: number, patch: Partial<NavChild>) => {
+    const children = [...(links[i].children ?? [])];
+    children[ci] = { ...children[ci], ...patch };
+    updateLink(i, { children });
+  };
+  const removeChild = (i: number, ci: number) => {
+    updateLink(i, { children: (links[i].children ?? []).filter((_, fi) => fi !== ci) });
+  };
+
+  // ── L3 helpers ──────────────────────────────────────────────────
+  const addGrandchild = (i: number, ci: number) => {
+    const gc = [...((links[i].children?.[ci]?.children) ?? []), { label: '', url: '' }];
+    updateChild(i, ci, { children: gc });
+  };
+  const updateGrandchild = (i: number, ci: number, gi: number, patch: Partial<NavGrandchild>) => {
+    const gc = [...((links[i].children?.[ci]?.children) ?? [])];
+    gc[gi] = { ...gc[gi], ...patch };
+    updateChild(i, ci, { children: gc });
+  };
+  const removeGrandchild = (i: number, ci: number, gi: number) => {
+    const gc = ((links[i].children?.[ci]?.children) ?? []).filter((_, fi) => fi !== gi);
+    updateChild(i, ci, { children: gc });
+  };
 
   return (
     <div>
@@ -36,6 +72,22 @@ export function NavbarForm({ content, onChange }: FormProps) {
           { value: 'transparent', label: '透明',   icon: <NavIcon style="transparent" /> },
         ]}
       />
+
+      {/* Height slider */}
+      <div className="mb-4">
+        <div className="flex items-center justify-between mb-1">
+          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#32324D' }}>導覽列高度</p>
+          <span className="text-xs font-mono" style={{ color: '#666' }}>{height}px</span>
+        </div>
+        <input type="range" min={48} max={200} step={4} value={height}
+          onChange={e => set('height', Number(e.target.value))}
+          className="w-full" style={{ accentColor: '#4945FF' }}
+        />
+        <div className="flex justify-between text-xs mt-0.5" style={{ color: '#8E8EA9' }}>
+          <span>48px</span><span>200px</span>
+        </div>
+      </div>
+
       <div style={{ borderTop: '1px solid #DCDCE4', marginBottom: '16px' }} />
 
       <div className="mb-5">
@@ -69,26 +121,113 @@ export function NavbarForm({ content, onChange }: FormProps) {
         <div className="space-y-2">
           {links.map((link, i) => (
             <div key={i} className="rounded-sm overflow-hidden" style={{ border: '1px solid #DCDCE4' }}>
+
+              {/* ── L1 row ── */}
               <div className="flex gap-2 items-center px-2 py-2" style={{ background: '#F6F6F9' }}>
                 <input value={link.label}
-                  onChange={e => { const u = [...links]; u[i] = { ...u[i], label: e.target.value }; set('links', u); }}
+                  onChange={e => updateLink(i, { label: e.target.value })}
                   placeholder="標籤名稱" className="text-sm px-2 py-1.5 rounded-sm outline-none"
                   style={{ border: '1px solid #DCDCE4', color: '#32324D', width: '90px', background: 'white' }}
                 />
                 <input value={link.url}
-                  onChange={e => { const u = [...links]; u[i] = { ...u[i], url: e.target.value }; set('links', u); }}
+                  onChange={e => updateLink(i, { url: e.target.value })}
                   placeholder="#section 或 https://..." className="flex-1 text-sm px-2 py-1.5 rounded-sm outline-none"
                   style={{ border: '1px solid #DCDCE4', color: '#32324D', background: 'white' }}
                 />
                 <RemoveButton onClick={() => set('links', links.filter((_, fi) => fi !== i))} />
               </div>
-              <label className="flex items-center gap-2 px-3 py-1.5 cursor-pointer text-xs" style={{ color: '#666687' }}>
+
+              {/* L1 → dropdown toggle */}
+              <label className="flex items-center gap-2 px-3 py-1.5 cursor-pointer text-xs"
+                style={{ color: '#666687', borderTop: '1px solid #DCDCE4' }}>
                 <input type="checkbox" checked={!!link.hasDropdown}
-                  onChange={e => { const u = [...links]; u[i] = { ...u[i], hasDropdown: e.target.checked }; set('links', u); }}
+                  onChange={e => updateLink(i, { hasDropdown: e.target.checked })}
                   className="accent-indigo-600"
                 />
                 顯示下拉箭頭
               </label>
+
+              {/* ── L2 items ── */}
+              {link.hasDropdown && (
+                <div style={{ background: '#FAFAFA', borderTop: '1px solid #DCDCE4' }}>
+                  <div className="px-3 pt-2 pb-1">
+                    <p className="text-xs mb-1.5 font-medium" style={{ color: '#8E8EA9' }}>▾ 第二層連結</p>
+                    <div className="space-y-2">
+                      {(link.children ?? []).map((child, ci) => (
+                        <div key={ci} className="rounded-sm overflow-hidden"
+                          style={{ border: '1px solid #DCDCE4', background: 'white' }}>
+
+                          {/* L2 row */}
+                          <div className="flex gap-2 items-center px-2 py-1.5">
+                            <input value={child.label}
+                              onChange={e => updateChild(i, ci, { label: e.target.value })}
+                              placeholder="名稱" className="text-xs px-2 py-1.5 rounded-sm outline-none"
+                              style={{ border: '1px solid #DCDCE4', color: '#32324D', width: '72px', background: 'white' }}
+                            />
+                            <input value={child.url}
+                              onChange={e => updateChild(i, ci, { url: e.target.value })}
+                              placeholder="/page" className="flex-1 text-xs px-2 py-1.5 rounded-sm outline-none"
+                              style={{ border: '1px solid #DCDCE4', color: '#32324D', background: 'white' }}
+                            />
+                            <RemoveButton onClick={() => removeChild(i, ci)} />
+                          </div>
+
+                          {/* L2 → flyout toggle */}
+                          <label className="flex items-center gap-2 px-3 py-1 cursor-pointer text-xs"
+                            style={{ color: '#8E8EA9', borderTop: '1px solid #F0F0F0' }}>
+                            <input type="checkbox" checked={!!child.hasDropdown}
+                              onChange={e => updateChild(i, ci, { hasDropdown: e.target.checked })}
+                              className="accent-indigo-600"
+                            />
+                            向右展開第三層
+                          </label>
+
+                          {/* ── L3 items ── */}
+                          {child.hasDropdown && (
+                            <div className="px-3 pb-2" style={{ background: '#F6F6F9', borderTop: '1px solid #F0F0F0' }}>
+                              <p className="text-xs mt-1.5 mb-1 font-medium" style={{ color: '#8E8EA9' }}>▸ 第三層連結</p>
+                              <div className="space-y-1.5">
+                                {(child.children ?? []).map((gc, gi) => (
+                                  <div key={gi} className="flex gap-2 items-center">
+                                    <input value={gc.label}
+                                      onChange={e => updateGrandchild(i, ci, gi, { label: e.target.value })}
+                                      placeholder="名稱" className="text-xs px-2 py-1.5 rounded-sm outline-none"
+                                      style={{ border: '1px solid #DCDCE4', color: '#32324D', width: '72px', background: 'white' }}
+                                    />
+                                    <input value={gc.url}
+                                      onChange={e => updateGrandchild(i, ci, gi, { url: e.target.value })}
+                                      placeholder="/page" className="flex-1 text-xs px-2 py-1.5 rounded-sm outline-none"
+                                      style={{ border: '1px solid #DCDCE4', color: '#32324D', background: 'white' }}
+                                    />
+                                    <RemoveButton onClick={() => removeGrandchild(i, ci, gi)} />
+                                  </div>
+                                ))}
+                              </div>
+                              <button onClick={() => addGrandchild(i, ci)}
+                                className="mt-1.5 flex items-center gap-1 text-xs font-medium"
+                                style={{ color: '#4945FF' }}>
+                                <svg viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.5}>
+                                  <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                                新增第三層
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <button onClick={() => addChild(i)}
+                      className="mt-2 flex items-center gap-1 text-xs font-medium"
+                      style={{ color: '#4945FF' }}>
+                      <svg viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.5}>
+                        <path d="M12 5v14M5 12h14"/>
+                      </svg>
+                      新增第二層
+                    </button>
+                  </div>
+                </div>
+              )}
+
             </div>
           ))}
         </div>

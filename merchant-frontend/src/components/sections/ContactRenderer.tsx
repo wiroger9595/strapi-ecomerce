@@ -11,13 +11,13 @@ export function ContactRenderer({ block }: Props) {
   } | undefined;
 
   return (
-    <section id="contact" className="py-12 px-4 md:py-20 md:px-6 bg-white">
-      <div className="max-w-6xl mx-auto">
+    <section id="contact" className="py-12 px-5 sm:px-8 md:py-20 lg:px-12 bg-white">
+      <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-start">
           {/* Left */}
           <div>
             {c?.title && (
-              <h2 className="text-3xl font-bold mb-3 pl-4"
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3 pl-4"
                 style={{ borderLeft: '4px solid var(--color-primary, #E8820C)', color: 'var(--color-heading, #1C1C37)' }}>
                 {c.title}
               </h2>

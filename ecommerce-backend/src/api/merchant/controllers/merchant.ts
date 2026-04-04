@@ -1,4 +1,25 @@
 import { factories } from '@strapi/strapi';
+import type { Context } from 'koa';
+
+async function getUserFromJwt(strapi: any, ctx: Context) {
+  const header = (ctx.request.headers['authorization'] as string) ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) return null;
+  try {
+    const payload = await strapi.plugin('users-permissions').service('jwt').verify(token);
+    return await strapi.db.query('plugin::users-permissions.user').findOne({ where: { id: payload.id } });
+  } catch {
+    return null;
+  }
+}
+
+async function getMerchantSite(strapi: any, userId: number) {
+  const merchants = await strapi.db.query('api::merchant.merchant').findMany({
+    where: { owner: { id: userId } },
+    populate: { site: true },
+  });
+  return merchants[0]?.site as { id: number; documentId: string } | undefined;
+}
 
 export default factories.createCoreController('api::merchant.merchant', ({ strapi }) => ({
 
@@ -159,6 +180,116 @@ export default factories.createCoreController('api::merchant.merchant', ({ strap
       site: { id: site.id, documentId: site.documentId, slug: site.slug },
       user: { id: user.id, email: user.email },
     });
+  },
+
+  // ── Merchant Page operations ─────────────────────────────────────────────
+
+  async listMyPages(ctx) {
+    const user = await getUserFromJwt(strapi, ctx);
+    if (!user) return ctx.unauthorized();
+
+    const site = await getMerchantSite(strapi, user.id);
+    if (!site) return ctx.notFound('找不到商家或網站');
+
+    const pages = await strapi.db.query('api::merchant-page.merchant-page').findMany({
+      where: { site: { id: site.id } },
+      populate: {
+        sections: { populate: { material: { populate: ['Thumbnail'] }, images: true } },
+        seo: true,
+      },
+      orderBy: { sortOrder: 'asc' },
+    });
+    return ctx.send({ data: pages });
+  },
+
+  async createMyPage(ctx) {
+    const user = await getUserFromJwt(strapi, ctx);
+    if (!user) return ctx.unauthorized();
+
+    const site = await getMerchantSite(strapi, user.id);
+    if (!site) return ctx.notFound('找不到商家或網站');
+
+    const { title, slug, sortOrder } = ctx.request.body as {
+      title: string; slug?: string; sortOrder?: number;
+    };
+    if (!title) return ctx.badRequest('title 為必填');
+
+    const autoSlug = (slug || title)
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9-]/g, '');
+
+    const page = await strapi.documents('api::merchant-page.merchant-page').create({
+      data: {
+        title,
+        slug: autoSlug,
+        sortOrder: sortOrder ?? 0,
+        site: site.documentId,
+        sections: [],
+        publishedAt: new Date().toISOString(),
+      } as any,
+    });
+    return ctx.send({ data: page });
+  },
+
+  async updateMyPage(ctx) {
+    const user = await getUserFromJwt(strapi, ctx);
+    if (!user) return ctx.unauthorized();
+
+    const site = await getMerchantSite(strapi, user.id);
+    if (!site) return ctx.notFound('找不到商家或網站');
+
+    const { documentId } = ctx.params as { documentId: string };
+    const existing = await strapi.db.query('api::merchant-page.merchant-page').findOne({
+      where: { documentId },
+      populate: { site: true },
+    }) as { site?: { id: number } } | null;
+
+    if (!existing) return ctx.notFound('頁面不存在');
+    if (existing.site?.id !== site.id) return ctx.forbidden('無權限編輯此頁面');
+
+    const { sections, seo, sortOrder, title, slug } = ctx.request.body as {
+      sections?: unknown[];
+      seo?: { metaTitle?: string; metaDescription?: string };
+      sortOrder?: number;
+      title?: string;
+      slug?: string;
+    };
+
+    const updated = await strapi.documents('api::merchant-page.merchant-page').update({
+      documentId,
+      data: {
+        ...(sections !== undefined ? { sections } : {}),
+        ...(seo !== undefined ? {
+          seo: { metaTitle: seo.metaTitle ?? '', metaDescription: seo.metaDescription ?? '' },
+        } : {}),
+        ...(sortOrder !== undefined ? { sortOrder } : {}),
+        ...(title !== undefined ? { title } : {}),
+        ...(slug !== undefined ? { slug } : {}),
+        publishedAt: new Date().toISOString(),
+      } as any,
+    });
+    return ctx.send({ data: updated });
+  },
+
+  async deleteMyPage(ctx) {
+    const user = await getUserFromJwt(strapi, ctx);
+    if (!user) return ctx.unauthorized();
+
+    const site = await getMerchantSite(strapi, user.id);
+    if (!site) return ctx.notFound('找不到商家或網站');
+
+    const { documentId } = ctx.params as { documentId: string };
+    const existing = await strapi.db.query('api::merchant-page.merchant-page').findOne({
+      where: { documentId },
+      populate: { site: true },
+    }) as { site?: { id: number } } | null;
+
+    if (!existing) return ctx.notFound('頁面不存在');
+    if (existing.site?.id !== site.id) return ctx.forbidden('無權限刪除此頁面');
+
+    await strapi.documents('api::merchant-page.merchant-page').delete({ documentId });
+    return ctx.send({ data: { documentId } });
   },
 
   async adminList(ctx) {

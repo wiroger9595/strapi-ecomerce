@@ -1,0 +1,44 @@
+{
+  "kind": "collectionType",
+  "collectionName": "merchant_pages",
+  "info": {
+    "singularName": "merchant-page",
+    "pluralName": "merchant-pages",
+    "displayName": "MerchantPage",
+    "description": "商家網站的單一頁面（多頁面支援）"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "default": 0
+    },
+    "site": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::merchant-site.merchant-site",
+      "inversedBy": "pages"
+    },
+    "sections": {
+      "type": "component",
+      "repeatable": true,
+      "component": "sections.block"
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

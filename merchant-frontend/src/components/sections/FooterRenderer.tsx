@@ -47,116 +47,79 @@ const SocialIcons: Record<string, JSX.Element> = {
 
 export function FooterRenderer({ block, merchant }: Props) {
   const c = block.content as {
+    layout?: string;
     columns?: LinkColumn[];
     socialLinks?: SocialLink[];
     copyright?: string;
     bottomNote?: string;
     facebookPageUrl?: string;
     facebookPageName?: string;
+    height?: number;
   } | undefined;
 
+  const layout      = c?.layout ?? 'img-left';
   const columns     = c?.columns ?? [];
   const socialLinks = c?.socialLinks ?? [];
+  const minH        = c?.height ?? 200;
   const logoUrl     = merchant?.logo ? getStrapiMedia(merchant.logo.url) : null;
   const storeName   = merchant?.name || '';
   const year        = new Date().getFullYear();
   const copyright   = c?.copyright || `© ${year} ${storeName}`;
   const bottomNote  = c?.bottomNote || '';
+  const fbPageUrl   = c?.facebookPageUrl || '';
+  const fbPageName  = c?.facebookPageName || storeName;
 
-  const fbPageUrl  = c?.facebookPageUrl || '';
-  const fbPageName = c?.facebookPageName || storeName;
+  const showImage = ['img-left', 'img-center', 'img-right', 'img-only'].includes(layout);
+  const showLinks = ['img-left', 'img-center', 'img-right', 'links-only'].includes(layout);
+
+  const brand = showImage ? (
+    <BrandBlock
+      logoUrl={logoUrl} storeName={storeName}
+      fbPageUrl={fbPageUrl} fbPageName={fbPageName}
+      socialLinks={socialLinks}
+      center={layout === 'img-center' || layout === 'img-only'}
+    />
+  ) : null;
+
+  const links = showLinks && columns.length > 0 ? <LinksGrid columns={columns} /> : null;
 
   return (
     <footer style={{ background: '#1C1C37', color: 'white' }}>
-      {/* Main footer grid */}
-      <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 md:py-14">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-14" style={{ minHeight: minH }}>
 
-          {/* Left: Brand + social */}
-          <div className="md:col-span-3">
-            {/* Logo + name */}
-            <div className="flex items-center gap-3 mb-4">
-              {logoUrl && (
-                <Image
-                  src={logoUrl}
-                  alt={storeName}
-                  width={48}
-                  height={48}
-                  className="rounded-xl object-contain bg-white/10 p-1"
-                />
-              )}
-              <span className="text-lg font-bold text-white">{storeName}</span>
-            </div>
-
-            {/* Facebook page card */}
-            {fbPageUrl && (
-              <a
-                href={fbPageUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 mb-5 px-3 py-2 rounded-lg text-sm transition-colors hover:bg-white/10"
-                style={{ background: 'rgba(255,255,255,0.07)', color: '#8AB4F8' }}
-              >
-                <span style={{ color: '#1877F2' }}>{SocialIcons.Facebook}</span>
-                <span className="text-white text-xs font-medium">{fbPageName}</span>
-                <span className="text-xs ml-auto opacity-60">追蹤粉絲專頁 →</span>
-              </a>
-            )}
-
-            {/* Social icons */}
-            {socialLinks.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {socialLinks.map((link, i) => (
-                  <a
-                    key={i}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={link.platform}
-                    className="w-9 h-9 rounded-lg flex items-center justify-center transition-opacity hover:opacity-80"
-                    style={{ background: 'rgba(255,255,255,0.1)', color: 'white' }}
-                  >
-                    {SocialIcons[link.platform] ?? (
-                      <span className="text-xs font-bold">{link.platform[0]}</span>
-                    )}
-                  </a>
-                ))}
-              </div>
-            )}
+        {layout === 'img-center' ? (
+          /* brand centred on top, links below */
+          <div className="flex flex-col items-center gap-8">
+            {brand}
+            {links}
           </div>
-
-          {/* Center: Link columns */}
-          {columns.length > 0 && (
-            <div className={`md:col-span-${Math.min(columns.length * 3, 6)} grid grid-cols-${Math.min(columns.length, 3)} gap-8`}>
-              {columns.map((col, ci) => (
-                <div key={ci}>
-                  <h4 className="text-sm font-semibold mb-4 text-white">{col.title}</h4>
-                  <ul className="space-y-2.5">
-                    {col.links.map((link, li) => (
-                      <li key={li}>
-                        <a
-                          href={link.url}
-                          className="text-sm transition-opacity hover:opacity-100"
-                          style={{ color: 'rgba(255,255,255,0.55)' }}
-                        >
-                          {link.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        ) : layout === 'img-right' ? (
+          /* links left, brand right */
+          <div className="flex flex-col md:flex-row gap-10">
+            {links && <div className="flex-1">{links}</div>}
+            {brand && <div className="w-full md:w-64 shrink-0">{brand}</div>}
+          </div>
+        ) : layout === 'img-only' ? (
+          /* brand only, centred */
+          <div className="flex justify-center">{brand}</div>
+        ) : layout === 'links-only' ? (
+          /* links only */
+          links
+        ) : layout === 'empty' ? (
+          /* nothing in main body */
+          null
+        ) : (
+          /* img-left (default): brand left, links right */
+          <div className="flex flex-col md:flex-row gap-10">
+            {brand && <div className="w-full md:w-64 shrink-0">{brand}</div>}
+            {links && <div className="flex-1">{links}</div>}
+          </div>
+        )}
       </div>
 
       {/* Bottom bar */}
-      <div
-        className="border-t px-4 md:px-6 py-4"
-        style={{ borderColor: 'rgba(255,255,255,0.08)' }}
-      >
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2">
+      <div className="border-t px-4 md:px-6 py-4" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2">
           <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>{copyright}</p>
           {bottomNote && (
             <p className="text-xs" style={{ color: 'rgba(255,255,255,0.3)' }}>{bottomNote}</p>
@@ -164,5 +127,89 @@ export function FooterRenderer({ block, merchant }: Props) {
         </div>
       </div>
     </footer>
+  );
+}
+
+// ── Sub-components ────────────────────────────────────────────────────────────
+
+function BrandBlock({
+  logoUrl, storeName, fbPageUrl, fbPageName, socialLinks, center,
+}: {
+  logoUrl: string | null;
+  storeName: string;
+  fbPageUrl: string;
+  fbPageName: string;
+  socialLinks: SocialLink[];
+  center?: boolean;
+}) {
+  return (
+    <div className={center ? 'flex flex-col items-center' : ''}>
+      {/* Logo + name */}
+      <div className={`flex items-center gap-3 mb-4 ${center ? 'justify-center' : ''}`}>
+        {logoUrl && (
+          <Image
+            src={logoUrl} alt={storeName} width={48} height={48}
+            className="rounded-xl object-contain bg-white/10 p-1"
+          />
+        )}
+        <span className="text-lg font-bold text-white">{storeName}</span>
+      </div>
+
+      {/* Facebook card */}
+      {fbPageUrl && (
+        <a href={fbPageUrl} target="_blank" rel="noopener noreferrer"
+          className="flex items-center gap-2 mb-5 px-3 py-2 rounded-lg text-sm transition-colors hover:bg-white/10"
+          style={{ background: 'rgba(255,255,255,0.07)', color: '#8AB4F8' }}>
+          <span style={{ color: '#1877F2' }}>{SocialIcons.Facebook}</span>
+          <span className="text-white text-xs font-medium">{fbPageName}</span>
+          <span className="text-xs ml-auto opacity-60">追蹤粉絲專頁 →</span>
+        </a>
+      )}
+
+      {/* Social icons */}
+      {socialLinks.length > 0 && (
+        <div className={`flex flex-wrap gap-2 ${center ? 'justify-center' : ''}`}>
+          {socialLinks.map((link, i) => (
+            <a key={i} href={link.url} target="_blank" rel="noopener noreferrer" title={link.platform}
+              className="w-9 h-9 rounded-lg flex items-center justify-center transition-opacity hover:opacity-80"
+              style={{ background: 'rgba(255,255,255,0.1)', color: 'white' }}>
+              {SocialIcons[link.platform] ?? <span className="text-xs font-bold">{link.platform[0]}</span>}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const LINKS_GRID: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3',
+  4: 'grid-cols-2 md:grid-cols-4',
+};
+
+function LinksGrid({ columns }: { columns: LinkColumn[] }) {
+  const colCount = Math.min(columns.length, 4);
+  const gridCls = LINKS_GRID[colCount] ?? LINKS_GRID[4];
+  return (
+    <div className={`grid gap-6 sm:gap-8 ${gridCls}`}>
+      {columns.map((col, ci) => (
+        <div key={ci}>
+          <h4 className="text-sm font-semibold mb-4 text-white">{col.title}</h4>
+          <ul className="space-y-2.5">
+            {col.links.map((link, li) => (
+              <li key={li}>
+                <a href={link.url}
+                  className="text-sm transition-opacity hover:opacity-100"
+                  style={{ color: 'rgba(255,255,255,0.55)' }}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }

@@ -6,6 +6,11 @@ export function getStrapiURL(path = '') {
   return `${STRAPI_URL}${path}`;
 }
 
+export function isVideoUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  return /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(url);
+}
+
 export function getStrapiMedia(url: string | null | undefined) {
   if (!url) return null;
   if (url.startsWith('http') || url.startsWith('//')) return url;
@@ -77,6 +82,15 @@ export async function getMerchantByOwner(
   return data.data ?? null;
 }
 
+export async function getSitePages(_siteDocumentId: string, token: string): Promise<SitePageData[]> {
+  try {
+    const data = await authedFetchAPI<{ data: SitePageData[] }>('/my-pages', token);
+    return data.data ?? [];
+  } catch {
+    return [];
+  }
+}
+
 export async function getMaterials(token?: string): Promise<MaterialData[]> {
   try {
     const params = { populate: ['Thumbnail'], pagination: { pageSize: 100 } };
@@ -136,6 +150,16 @@ export interface MerchantData {
   site?: MerchantSiteData;
 }
 
+export interface SitePageData {
+  id: number;
+  documentId: string;
+  title: string;
+  slug: string;
+  sortOrder: number;
+  sections?: BlockData[];
+  seo?: { metaTitle?: string; metaDescription?: string; shareImage?: StrapiMedia };
+}
+
 export interface MerchantSiteData {
   id: number;
   documentId: string;
@@ -145,6 +169,7 @@ export interface MerchantSiteData {
   merchant?: MerchantData;
   theme?: ThemeConfig;
   sections?: BlockData[];
+  pages?: SitePageData[];
   seo?: { metaTitle?: string; metaDescription?: string; shareImage?: StrapiMedia };
   tracking?: {
     facebookPixelId?: string;

@@ -9,6 +9,10 @@ import { ContactRenderer } from './ContactRenderer';
 import { FooterRenderer } from './FooterRenderer';
 import { BannerRenderer } from './BannerRenderer';
 import { NavbarRenderer } from './NavbarRenderer';
+import { LogoWallRenderer } from './LogoWallRenderer';
+import { NumberStatsRenderer } from './NumberStatsRenderer';
+import { ImageTextRenderer } from './ImageTextRenderer';
+import { SlideShowRenderer } from './SlideShowRenderer';
 
 interface Props {
   block: BlockData;
@@ -28,6 +32,10 @@ const rendererMap: Record<string, RenderFn> = {
   Footer:       ({ block, merchant }) => <FooterRenderer block={block} merchant={merchant} />,
   Banner:       ({ block })           => <BannerRenderer block={block} />,
   Navbar:       ({ block, merchant }) => <NavbarRenderer block={block} merchant={merchant} />,
+  LogoWall:     ({ block })           => <LogoWallRenderer block={block} />,
+  NumberStats:  ({ block })           => <NumberStatsRenderer block={block} />,
+  ImageText:    ({ block })           => <ImageTextRenderer block={block} />,
+  SlideShow:    ({ block })           => <SlideShowRenderer block={block} />,
 };
 
 export function SectionRenderer({ block, merchant }: Props) {

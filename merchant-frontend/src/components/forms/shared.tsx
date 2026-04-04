@@ -119,16 +119,25 @@ export function LayoutToggle({ label, value, onChange, options }: {
   );
 }
 
-/* ── Image Uploader ── */
-export function ImageUploader({ images, onChange, label, hint, multiple = true }: {
+/* ── Media helpers ── */
+export function isVideo(url: string | null | undefined): boolean {
+  if (!url) return false;
+  return /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(url);
+}
+
+/* ── Image/Video Uploader ── */
+export function ImageUploader({ images, onChange, label, hint, multiple = true, acceptVideo = false }: {
   images: UploadedImage[];
   onChange: (images: UploadedImage[]) => void;
   label: string;
   hint?: string;
   multiple?: boolean;
+  acceptVideo?: boolean;
 }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const accept = acceptVideo ? 'image/*,video/*' : 'image/*';
 
   const handleFiles = async (files: FileList) => {
     if (!files.length) return;
@@ -155,19 +164,31 @@ export function ImageUploader({ images, onChange, label, hint, multiple = true }
       {hint && <p className="text-xs mb-2" style={{ color: '#8E8EA9' }}>{hint}</p>}
       {images.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-2">
-          {images.map((img, i) => (
-            <div key={i} className="relative group w-16 h-16 rounded-sm overflow-hidden" style={{ border: '1px solid #DCDCE4' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={getStrapiMedia(img.url) ?? img.url} alt="" className="w-full h-full object-cover" />
-              <button type="button" onClick={() => remove(i)}
-                className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                style={{ background: 'rgba(208,43,32,0.85)' }}>
-                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="white" strokeWidth={2.5}>
-                  <path d="M18 6L6 18M6 6l12 12"/>
-                </svg>
-              </button>
-            </div>
-          ))}
+          {images.map((img, i) => {
+            const src = getStrapiMedia(img.url) ?? img.url;
+            const video = isVideo(img.url);
+            return (
+              <div key={i} className="relative group w-16 h-16 rounded-sm overflow-hidden" style={{ border: '1px solid #DCDCE4' }}>
+                {video ? (
+                  <div className="w-full h-full flex items-center justify-center" style={{ background: '#1C1C37' }}>
+                    <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="white" strokeWidth={1.5}>
+                      <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                  </div>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={src} alt="" className="w-full h-full object-cover" />
+                )}
+                <button type="button" onClick={() => remove(i)}
+                  className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  style={{ background: 'rgba(208,43,32,0.85)' }}>
+                  <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="white" strokeWidth={2.5}>
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
       {(multiple || images.length === 0) && (
@@ -188,10 +209,10 @@ export function ImageUploader({ images, onChange, label, hint, multiple = true }
                 <polyline points="17 8 12 3 7 8"/>
                 <line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
-              <span className="text-xs">點擊上傳圖片</span>
+              <span className="text-xs">{acceptVideo ? '點擊上傳圖片或影片' : '點擊上傳圖片'}</span>
             </>
           )}
-          <input type="file" accept="image/*" multiple={multiple} className="sr-only" disabled={uploading}
+          <input type="file" accept={accept} multiple={multiple} className="sr-only" disabled={uploading}
             onChange={(e: ChangeEvent<HTMLInputElement>) => { if (e.target.files) handleFiles(e.target.files); e.target.value = ''; }} />
         </label>
       )}
@@ -258,7 +279,7 @@ export function ProductItemCard({ item, onUpdate, onDelete }: {
               上傳圖片
             </>
           )}
-          <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={handleFile} />
+          <input type="file" accept="image/*,video/*" className="sr-only" disabled={uploading} onChange={handleFile} />
         </label>
       )}
       {uploadError && <p className="text-xs px-3 py-1" style={{ color: '#D02B20', background: '#FFF0F0' }}>{uploadError}</p>}

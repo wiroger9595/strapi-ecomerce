@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getSessionToken, getMe } from '@/lib/auth';
-import { getMerchantByOwner, getMaterials } from '@/lib/strapi';
+import { getMerchantByOwner, getMaterials, getSitePages } from '@/lib/strapi';
 import { SiteEditor } from '@/components/merchant/SiteEditor';
 
 export default async function EditorPage() {
@@ -10,10 +10,7 @@ export default async function EditorPage() {
   const user = await getMe(token);
   if (!user) redirect('/merchant/login');
 
-  const [merchant, materials] = await Promise.all([
-    getMerchantByOwner(user.id, token),
-    getMaterials(token),
-  ]);
+  const merchant = await getMerchantByOwner(user.id, token);
 
   if (!merchant?.site) {
     return (
@@ -35,5 +32,17 @@ export default async function EditorPage() {
     );
   }
 
-  return <SiteEditor site={merchant.site} merchant={merchant} materials={materials} />;
+  const [materials, pages] = await Promise.all([
+    getMaterials(token),
+    getSitePages(merchant.site.documentId, token),
+  ]);
+
+  return (
+    <SiteEditor
+      site={merchant.site}
+      merchant={merchant}
+      materials={materials}
+      initialPages={pages}
+    />
+  );
 }

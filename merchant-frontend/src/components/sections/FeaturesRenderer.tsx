@@ -18,15 +18,18 @@ export function FeaturesRenderer({ block }: Props) {
   const thumbnailUrl = getStrapiMedia(block.material?.Thumbnail?.url);
 
   const gridClass =
-    layout === 'grid-3' ? 'grid grid-cols-1 md:grid-cols-3 gap-6' :
+    layout === 'grid-3' ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 md:gap-6' :
     layout === 'list'   ? 'flex flex-col gap-4' :
-                          'grid grid-cols-1 md:grid-cols-2 gap-6';
+                          'grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6';
+
+  const itemClass =
+    layout === 'list' ? 'w-full' : '';
 
   return (
-    <section className="py-12 px-4 md:py-20 md:px-6" style={{ background: '#F5F7FA' }}>
-      <div className="max-w-6xl mx-auto">
+    <section className="py-12 px-5 sm:px-8 md:py-20 lg:px-12" style={{ background: '#F5F7FA' }}>
+      <div className="max-w-5xl mx-auto">
         {c?.title && (
-          <h2 className="text-3xl font-bold mb-3 pl-4"
+          <h2 className="text-2xl sm:text-3xl font-bold mb-3 pl-4"
             style={{ borderLeft: '4px solid var(--color-primary, #E8820C)', color: 'var(--color-heading, #1C1C37)' }}>
             {c.title}
           </h2>
@@ -41,7 +44,7 @@ export function FeaturesRenderer({ block }: Props) {
 
             if (layout === 'list') {
               return (
-                <div key={i} className="flex gap-5 items-start p-5 rounded-xl bg-white"
+                <div key={i} className={`${itemClass} flex gap-5 items-start p-5 rounded-xl bg-white`}
                   style={{ border: '1px solid #E0E0E0' }}>
                   {imgUrl && (
                     <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0">
@@ -62,7 +65,7 @@ export function FeaturesRenderer({ block }: Props) {
             }
 
             return (
-              <div key={i} className="relative rounded-xl overflow-hidden min-h-[200px] flex flex-col justify-end p-6"
+              <div key={i} className={`${itemClass} relative rounded-xl overflow-hidden min-h-50 flex flex-col justify-end p-6`}
                 style={{ background: imgUrl ? undefined : '#2B3F8C' }}>
                 {imgUrl && (
                   <>

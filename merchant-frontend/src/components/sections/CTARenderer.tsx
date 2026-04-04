@@ -20,17 +20,17 @@ export function CTARenderer({ block }: Props) {
                               'justify-center';
 
   const Buttons = () => (
-    <div className={`flex flex-wrap gap-4 ${justifyButtons}`}>
+    <div className={`flex flex-wrap gap-3 ${justifyButtons}`}>
       {c?.primaryButtonText && (
         <a href={c.primaryButtonLink || '#contact'}
-          className="inline-block px-10 py-4 text-sm font-semibold text-white rounded transition-opacity hover:opacity-90"
+          className="inline-block px-6 py-3 sm:px-10 sm:py-4 text-sm font-semibold text-white rounded transition-opacity hover:opacity-90"
           style={{ background: 'var(--color-primary, #E8820C)' }}>
           {c.primaryButtonText}
         </a>
       )}
       {c?.secondaryButtonText && (
         <a href={c.secondaryButtonLink || '#'}
-          className="inline-block px-10 py-4 text-sm font-semibold rounded border transition-colors hover:opacity-80"
+          className="inline-block px-6 py-3 sm:px-10 sm:py-4 text-sm font-semibold rounded border transition-colors hover:opacity-80"
           style={{ color: 'var(--color-primary, #E8820C)', borderColor: 'var(--color-primary, #E8820C)', background: 'white' }}>
           {c.secondaryButtonText}
         </a>
@@ -40,11 +40,11 @@ export function CTARenderer({ block }: Props) {
 
   if (layout === 'split') {
     return (
-      <section className="py-12 px-4 md:py-20 md:px-6" style={{ background: '#F5F7FA' }}>
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+      <section className="py-12 px-5 sm:px-8 md:py-20 lg:px-12" style={{ background: '#F5F7FA' }}>
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="flex-1">
             {c?.title && (
-              <h2 className="text-3xl font-bold mb-3" style={{ color: 'var(--color-heading, #1C1C37)' }}>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3" style={{ color: 'var(--color-heading, #1C1C37)' }}>
                 {c.title}
               </h2>
             )}
@@ -52,7 +52,7 @@ export function CTARenderer({ block }: Props) {
               <p className="text-base" style={{ color: '#666' }}>{c.description}</p>
             )}
           </div>
-          <div className="shrink-0">
+          <div className="w-full md:w-auto shrink-0">
             <Buttons />
           </div>
         </div>
@@ -61,10 +61,10 @@ export function CTARenderer({ block }: Props) {
   }
 
   return (
-    <section className="py-12 px-4 md:py-24 md:px-6 text-center" style={{ background: '#F5F7FA' }}>
+    <section className="py-12 px-5 sm:px-8 md:py-24 lg:px-12 text-center" style={{ background: '#F5F7FA' }}>
       <div className="max-w-3xl mx-auto">
         {c?.title && (
-          <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: 'var(--color-heading, #1C1C37)' }}>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4" style={{ color: 'var(--color-heading, #1C1C37)' }}>
             {c.title}
           </h2>
         )}
