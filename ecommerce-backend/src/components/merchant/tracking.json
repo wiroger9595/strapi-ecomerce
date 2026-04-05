@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_merchant_trackings",
+  "info": {
+    "displayName": "Tracking",
+    "description": "第三方追蹤像素與分析工具設定"
+  },
+  "options": {},
+  "attributes": {
+    "facebookPixelId": {
+      "type": "string"
+    },
+    "googleAnalyticsId": {
+      "type": "string"
+    },
+    "googleTagManagerId": {
+      "type": "string"
+    },
+    "lineTagId": {
+      "type": "string"
+    }
+  }
+}

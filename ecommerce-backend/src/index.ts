@@ -15,6 +15,8 @@ const DEFAULT_MATERIALS = [
   { Name: '圖文解釋',   Category: 'ImageText'    },
   { Name: '輪播橫幅',   Category: 'SlideShow'    },
   { Name: '頁尾',       Category: 'Footer'       },
+  { Name: '影音封面',   Category: 'HeroVideo'    },
+  { Name: '品牌合作',   Category: 'PartnerBrand' },
 ];
 
 export default {

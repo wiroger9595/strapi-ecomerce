@@ -14,6 +14,8 @@ import { LogoWallForm } from './LogoWallForm';
 import { NumberStatsForm } from './NumberStatsForm';
 import { ImageTextForm } from './ImageTextForm';
 import { SlideShowForm } from './SlideShowForm';
+import { HeroVideoForm } from './HeroVideoForm';
+import { PartnerBrandForm } from './PartnerBrandForm';
 
 export type { FormProps, UploadedImage } from './shared';
 
@@ -32,4 +34,6 @@ export const templateFormMap: Record<string, ComponentType<FormProps>> = {
   NumberStats: NumberStatsForm,
   ImageText: ImageTextForm,
   SlideShow: SlideShowForm,
+  HeroVideo: HeroVideoForm,
+  PartnerBrand: PartnerBrandForm,
 };

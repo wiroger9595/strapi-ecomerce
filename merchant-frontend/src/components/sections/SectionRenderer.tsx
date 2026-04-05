@@ -13,6 +13,8 @@ import { LogoWallRenderer } from './LogoWallRenderer';
 import { NumberStatsRenderer } from './NumberStatsRenderer';
 import { ImageTextRenderer } from './ImageTextRenderer';
 import { SlideShowRenderer } from './SlideShowRenderer';
+import { HeroVideoRenderer } from './HeroVideoRenderer';
+import { PartnerBrandRenderer } from './PartnerBrandRenderer';
 
 interface Props {
   block: BlockData;
@@ -36,6 +38,8 @@ const rendererMap: Record<string, RenderFn> = {
   NumberStats:  ({ block })           => <NumberStatsRenderer block={block} />,
   ImageText:    ({ block })           => <ImageTextRenderer block={block} />,
   SlideShow:    ({ block })           => <SlideShowRenderer block={block} />,
+  HeroVideo:    ({ block, merchant }) => <HeroVideoRenderer block={block} merchant={merchant} />,
+  PartnerBrand: ({ block })           => <PartnerBrandRenderer block={block} />,
 };
 
 export function SectionRenderer({ block, merchant }: Props) {

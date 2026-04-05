@@ -9,12 +9,10 @@
   "options": {},
   "attributes": {
     "metaTitle": {
-      "type": "string",
-      "required": true
+      "type": "string"
     },
     "metaDescription": {
-      "type": "text",
-      "required": true
+      "type": "text"
     },
     "shareImage": {
       "type": "media",

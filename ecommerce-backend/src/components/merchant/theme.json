@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_merchant_themes",
+  "info": {
+    "displayName": "Theme",
+    "description": "商家網站主題色彩與字型設定"
+  },
+  "options": {},
+  "attributes": {
+    "primaryColor": {
+      "type": "string"
+    },
+    "secondaryColor": {
+      "type": "string"
+    },
+    "fontFamily": {
+      "type": "string"
+    },
+    "borderRadius": {
+      "type": "string"
+    }
+  }
+}

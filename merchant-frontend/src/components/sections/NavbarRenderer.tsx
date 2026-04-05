@@ -17,6 +17,14 @@ export function NavbarRenderer({ block, merchant }: Props) {
   const [openL1, setOpenL1] = useState<number | null>(null);
   // L2 flyout: which child is open { l: L1 index, c: L2 index }
   const [openL2, setOpenL2] = useState<{ l: number; c: number } | null>(null);
+  // Mobile accordion: which L1 / L2 indices are expanded
+  const [mobileL1Open, setMobileL1Open] = useState<Set<number>>(new Set());
+  const [mobileL2Open, setMobileL2Open] = useState<Set<string>>(new Set());
+
+  const toggleMobileL1 = (i: number) =>
+    setMobileL1Open(prev => { const s = new Set(prev); s.has(i) ? s.delete(i) : s.add(i); return s; });
+  const toggleMobileL2 = (key: string) =>
+    setMobileL2Open(prev => { const s = new Set(prev); s.has(key) ? s.delete(key) : s.add(key); return s; });
 
   const l1Timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const l2Timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -43,13 +51,15 @@ export function NavbarRenderer({ block, merchant }: Props) {
     wishlistLink?: string;
     searchPlaceholder?: string;
     height?: number;
+    logoDisplay?: string; // 'full' | 'icon-only' | 'hidden'
   } | undefined;
 
-  const links      = c?.links ?? [];
-  const ctaText    = c?.ctaText ?? '';
-  const ctaLink    = c?.ctaLink ?? '#';
-  const navStyle   = c?.style ?? 'white';
-  const barHeight  = c?.height ?? 100;
+  const links       = c?.links ?? [];
+  const ctaText     = c?.ctaText ?? '';
+  const ctaLink     = c?.ctaLink ?? '#';
+  const navStyle    = c?.style ?? 'white';
+  const barHeight   = c?.height ?? 100;
+  const logoDisplay = c?.logoDisplay ?? 'full'; // 'full' | 'icon-only' | 'hidden'
 
   const showSearch   = c?.showSearch   ?? false;
   const showAccount  = c?.showAccount  ?? false;
@@ -79,25 +89,27 @@ export function NavbarRenderer({ block, merchant }: Props) {
       <div className="max-w-7xl mx-auto px-4 md:px-6 flex items-center gap-3" style={{ height: barHeight }}>
 
         {/* Logo */}
-        <a href="/" className="flex items-center gap-2 shrink-0 mr-4">
-          {logoUrl ? (
-            <Image
-              src={logoUrl} alt={name} width={48} height={48}
-              className="rounded-xl object-contain"
-              style={{ background: isLight ? 'transparent' : 'rgba(255,255,255,0.18)', padding: '2px' }}
-            />
-          ) : (
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold"
-              style={{ background: isLight ? 'var(--color-primary,#E8820C)' : 'rgba(255,255,255,0.25)', color: isLight ? 'white' : textColor }}>
-              {name.slice(0, 1)}
-            </div>
-          )}
-          {name && (
-            <span className="text-sm font-bold whitespace-nowrap leading-tight" style={{ color: textColor }}>
-              {name}
-            </span>
-          )}
-        </a>
+        {logoDisplay !== 'hidden' && (
+          <a href="/" className="flex items-center gap-2 shrink-0 mr-4">
+            {logoUrl ? (
+              <Image
+                src={logoUrl} alt={name} width={48} height={48}
+                className="rounded-xl object-contain"
+                style={{ background: isLight ? 'transparent' : 'rgba(255,255,255,0.18)', padding: '2px' }}
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold"
+                style={{ background: isLight ? 'var(--color-primary,#E8820C)' : 'rgba(255,255,255,0.25)', color: isLight ? 'white' : textColor }}>
+                {name.slice(0, 1)}
+              </div>
+            )}
+            {logoDisplay === 'full' && name && (
+              <span className="text-sm font-bold whitespace-nowrap leading-tight" style={{ color: textColor }}>
+                {name}
+              </span>
+            )}
+          </a>
+        )}
 
         {/* ── Desktop nav ── */}
         <nav className="hidden md:flex items-center gap-0.5 flex-1 min-w-0">
@@ -266,81 +278,149 @@ export function NavbarRenderer({ block, merchant }: Props) {
         </button>
       </div>
 
-      {/* ── Mobile menu ── */}
-      {mobileOpen && (
-        <div className="md:hidden pb-4" style={{ background: bg, borderTop: isLight ? '1px solid #EAEAEA' : '1px solid rgba(255,255,255,0.15)' }}>
-          {showSearch && (
-            <div className="px-4 pt-3 pb-2">
-              <div className="flex items-center rounded-full overflow-hidden"
-                style={{ background: searchBg, border: isLight ? '1px solid #E0E0E0' : 'none' }}>
-                <input type="text" placeholder={c?.searchPlaceholder ?? '搜尋商品'}
-                  className="flex-1 bg-transparent text-sm outline-none pl-4 py-2" style={{ color: textColor }} />
-                <button className="px-3 py-2" style={{ color: subColor }}>
-                  <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                </button>
-              </div>
-            </div>
-          )}
+      {/* ── Mobile: Left drawer overlay ── */}
+      <div
+        className="md:hidden fixed inset-0 z-40 bg-black/40 transition-opacity duration-250"
+        style={{ opacity: mobileOpen ? 1 : 0, pointerEvents: mobileOpen ? 'auto' : 'none' }}
+        onClick={() => setMobileOpen(false)}
+      />
 
+      {/* ── Mobile: Left sidebar drawer ── */}
+      <div
+        className="md:hidden fixed top-0 left-0 bottom-0 z-50 w-72 overflow-y-auto flex flex-col"
+        style={{
+          background: bg === 'transparent' ? '#fff' : bg,
+          transform: mobileOpen ? 'translateX(0)' : 'translateX(-100%)',
+          transition: 'transform 0.25s ease-out',
+          boxShadow: '4px 0 24px rgba(0,0,0,0.18)',
+        }}
+      >
+        {/* Drawer header */}
+        <div className="flex items-center justify-between px-4 py-3 shrink-0"
+          style={{ borderBottom: isLight ? '1px solid #EAEAEA' : '1px solid rgba(255,255,255,0.15)', minHeight: '56px' }}>
+          <span className="text-sm font-semibold" style={{ color: isLight ? '#1C1C37' : 'white' }}>選單</span>
+          <button onClick={() => setMobileOpen(false)} className="p-1.5 rounded-lg transition-opacity hover:opacity-70"
+            style={{ color: isLight ? '#1C1C37' : 'white' }} aria-label="關閉">
+            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2}>
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        {/* Search */}
+        {showSearch && (
+          <div className="px-4 py-3 shrink-0" style={{ borderBottom: isLight ? '1px solid #EAEAEA' : '1px solid rgba(255,255,255,0.12)' }}>
+            <div className="flex items-center rounded-full overflow-hidden"
+              style={{ background: isLight ? '#F4F4F6' : 'rgba(255,255,255,0.18)', border: isLight ? '1px solid #E0E0E0' : 'none' }}>
+              <input type="text" placeholder={c?.searchPlaceholder ?? '搜尋商品'}
+                className="flex-1 bg-transparent text-sm outline-none pl-4 py-2"
+                style={{ color: isLight ? '#32324D' : 'white' }} />
+              <button className="px-3 py-2" style={{ color: isLight ? '#666' : 'rgba(255,255,255,0.7)' }}>
+                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Nav links — accordion */}
+        <nav className="flex-1 overflow-y-auto">
           {links.map((link, i) => {
             const hasL2 = link.hasDropdown && (link.children?.length ?? 0) > 0;
+            const l1Expanded = mobileL1Open.has(i);
+            const dividerColor = isLight ? '#EAEAEA' : 'rgba(255,255,255,0.1)';
             return (
-              <div key={i} style={{ borderBottom: `1px solid ${isLight ? '#EAEAEA' : 'rgba(255,255,255,0.1)'}` }}>
+              <div key={i} style={{ borderBottom: `1px solid ${dividerColor}` }}>
                 {/* L1 */}
-                <a href={link.url} onClick={() => !hasL2 && setMobileOpen(false)}
-                  className="flex items-center justify-between px-4 py-3 text-sm font-medium"
-                  style={{ color: textColor }}>
-                  {link.label}
-                  {link.hasDropdown && (
-                    <svg viewBox="0 0 16 16" className="w-4 h-4 opacity-60" fill="none" stroke="currentColor" strokeWidth={2}><path d="M4 6l4 4 4-4"/></svg>
+                <div className="flex items-center">
+                  <a href={hasL2 ? undefined : link.url}
+                    onClick={hasL2 ? () => toggleMobileL1(i) : () => setMobileOpen(false)}
+                    className="flex-1 flex items-center px-5 py-4 text-sm font-medium cursor-pointer"
+                    style={{ color: isLight ? '#1C1C37' : 'white' }}>
+                    {link.label}
+                  </a>
+                  {hasL2 && (
+                    <button onClick={() => toggleMobileL1(i)} className="px-4 py-4"
+                      style={{ color: isLight ? '#666' : 'rgba(255,255,255,0.6)' }}>
+                      <svg viewBox="0 0 16 16" className="w-4 h-4 transition-transform duration-200"
+                        style={{ transform: l1Expanded ? 'rotate(180deg)' : 'none' }}
+                        fill="none" stroke="currentColor" strokeWidth={2}>
+                        <path d="M4 6l4 4 4-4"/>
+                      </svg>
+                    </button>
                   )}
-                </a>
-                {/* L2 */}
-                {hasL2 && link.children!.map((child, ci) => {
-                  const hasL3 = child.hasDropdown && (child.children?.length ?? 0) > 0;
-                  return (
-                    <div key={ci}>
-                      <a href={child.url} onClick={() => !hasL3 && setMobileOpen(false)}
-                        className="flex items-center justify-between px-8 py-2.5 text-sm"
-                        style={{ color: subColor, borderTop: `1px solid ${isLight ? '#F0F0F0' : 'rgba(255,255,255,0.07)'}` }}>
-                        <span className="flex items-center gap-2">
-                          <svg viewBox="0 0 16 16" className="w-3 h-3 opacity-40" fill="none" stroke="currentColor" strokeWidth={2}><path d="M5 8h6"/></svg>
-                          {child.label}
-                        </span>
-                        {hasL3 && (
-                          <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 opacity-50" fill="none" stroke="currentColor" strokeWidth={2}><path d="M6 4l4 4-4 4"/></svg>
-                        )}
-                      </a>
-                      {/* L3 — indented further */}
-                      {hasL3 && child.children!.map((gc, gi) => (
-                        <a key={gi} href={gc.url} onClick={() => setMobileOpen(false)}
-                          className="flex items-center px-12 py-2 text-xs"
-                          style={{ color: subColor, borderTop: `1px solid ${isLight ? '#F4F4F4' : 'rgba(255,255,255,0.05)'}` }}>
-                          <svg viewBox="0 0 16 16" className="w-2.5 h-2.5 mr-2 opacity-30" fill="none" stroke="currentColor" strokeWidth={2}><path d="M6 4l4 4-4 4"/></svg>
-                          {gc.label}
-                        </a>
-                      ))}
-                    </div>
-                  );
-                })}
+                </div>
+
+                {/* L2 accordion */}
+                {hasL2 && l1Expanded && (
+                  <div style={{ background: isLight ? '#F7F7FA' : 'rgba(0,0,0,0.12)' }}>
+                    {link.children!.map((child, ci) => {
+                      const hasL3 = child.hasDropdown && (child.children?.length ?? 0) > 0;
+                      const l2Key = `${i}-${ci}`;
+                      const l2Expanded = mobileL2Open.has(l2Key);
+                      return (
+                        <div key={ci} style={{ borderTop: `1px solid ${isLight ? '#EFEFEF' : 'rgba(255,255,255,0.07)'}` }}>
+                          <div className="flex items-center">
+                            <a href={hasL3 ? undefined : child.url}
+                              onClick={hasL3 ? () => toggleMobileL2(l2Key) : () => setMobileOpen(false)}
+                              className="flex-1 flex items-center gap-2 pl-8 pr-4 py-3 text-sm cursor-pointer"
+                              style={{ color: isLight ? '#555' : 'rgba(255,255,255,0.8)' }}>
+                              <svg viewBox="0 0 16 16" className="w-3 h-3 opacity-40 shrink-0" fill="none" stroke="currentColor" strokeWidth={2}><path d="M5 8h6"/></svg>
+                              {child.label}
+                            </a>
+                            {hasL3 && (
+                              <button onClick={() => toggleMobileL2(l2Key)} className="px-4 py-3"
+                                style={{ color: isLight ? '#666' : 'rgba(255,255,255,0.5)' }}>
+                                <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 transition-transform duration-200"
+                                  style={{ transform: l2Expanded ? 'rotate(180deg)' : 'none' }}
+                                  fill="none" stroke="currentColor" strokeWidth={2}><path d="M4 6l4 4 4-4"/></svg>
+                              </button>
+                            )}
+                          </div>
+                          {hasL3 && l2Expanded && child.children!.map((gc, gi) => (
+                            <a key={gi} href={gc.url} onClick={() => setMobileOpen(false)}
+                              className="flex items-center pl-14 pr-4 py-2.5 text-xs"
+                              style={{ color: isLight ? '#777' : 'rgba(255,255,255,0.65)', borderTop: `1px solid ${isLight ? '#F4F4F4' : 'rgba(255,255,255,0.05)'}` }}>
+                              <svg viewBox="0 0 16 16" className="w-2.5 h-2.5 mr-2 opacity-30 shrink-0" fill="none" stroke="currentColor" strokeWidth={2}><path d="M6 4l4 4-4 4"/></svg>
+                              {gc.label}
+                            </a>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })}
+        </nav>
 
-          <div className="px-4 pt-3 flex items-center gap-3">
-            {showWishlist && <a href={c?.wishlistLink ?? '#'} style={{ color: textColor }}><svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></a>}
-            {showAccount && <a href={c?.accountLink ?? '#'} style={{ color: textColor }}><svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>}
-            {showCart && <a href={c?.cartLink ?? '#'} style={{ color: textColor }}><svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></a>}
-            {ctaText && (
-              <a href={ctaLink} onClick={() => setMobileOpen(false)}
-                className="ml-auto px-4 py-2 text-sm font-semibold rounded-full"
-                style={{ background: isLight ? 'var(--color-primary,#E8820C)' : 'white', color: isLight ? 'white' : 'var(--color-primary,#E8820C)' }}>
-                {ctaText}
-              </a>
-            )}
-          </div>
+        {/* Drawer footer — icons + CTA */}
+        <div className="px-4 py-4 shrink-0 flex items-center gap-3 flex-wrap"
+          style={{ borderTop: isLight ? '1px solid #EAEAEA' : '1px solid rgba(255,255,255,0.15)' }}>
+          {showWishlist && (
+            <a href={c?.wishlistLink ?? '#'} style={{ color: isLight ? '#1C1C37' : 'white' }}>
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            </a>
+          )}
+          {showAccount && (
+            <a href={c?.accountLink ?? '#'} style={{ color: isLight ? '#1C1C37' : 'white' }}>
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </a>
+          )}
+          {showCart && (
+            <a href={c?.cartLink ?? '#'} style={{ color: isLight ? '#1C1C37' : 'white' }}>
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+            </a>
+          )}
+          {ctaText && (
+            <a href={ctaLink} onClick={() => setMobileOpen(false)}
+              className="ml-auto px-5 py-2 text-sm font-semibold rounded-full whitespace-nowrap"
+              style={{ background: isLight ? 'var(--color-primary,#E8820C)' : 'white', color: isLight ? 'white' : 'var(--color-primary,#E8820C)' }}>
+              {ctaText}
+            </a>
+          )}
         </div>
-      )}
+      </div>
     </header>
   );
 }

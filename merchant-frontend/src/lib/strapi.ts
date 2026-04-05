@@ -68,6 +68,7 @@ export async function getMerchantSiteBySlug(slug: string) {
           images: true,
         },
       },
+      theme: true,
       tracking: true,
     },
   });
@@ -121,7 +122,6 @@ export interface MaterialData {
   Name: string;
   Category: MaterialCategory;
   Thumbnail?: StrapiMedia;
-  Config?: Record<string, unknown>;
 }
 
 export interface BlockData {

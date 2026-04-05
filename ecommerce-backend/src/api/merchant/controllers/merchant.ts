@@ -27,20 +27,23 @@ export default factories.createCoreController('api::merchant.merchant', ({ strap
     const user = ctx.state.user;
     if (!user) return ctx.unauthorized();
 
+    const SITE_POPULATE = {
+      sections: {
+        populate: {
+          material: { populate: ['Thumbnail'] },
+          images: true,
+        },
+      },
+      theme: true,
+      tracking: true,
+      seo: true,
+    };
+
     const results = await strapi.db.query('api::merchant.merchant').findMany({
       where: { owner: { id: user.id } },
       populate: {
         logo: true,
-        site: {
-          populate: {
-            sections: {
-              populate: {
-                material: { populate: ['Thumbnail'] },
-                images: true,
-              },
-            },
-          },
-        },
+        site: { populate: SITE_POPULATE },
       },
     });
 
@@ -78,16 +81,7 @@ export default factories.createCoreController('api::merchant.merchant', ({ strap
         where: { owner: { id: user.id } },
         populate: {
           logo: true,
-          site: {
-            populate: {
-              sections: {
-                populate: {
-                  material: { populate: ['Thumbnail'] },
-                  images: true,
-                },
-              },
-            },
-          },
+          site: { populate: SITE_POPULATE },
         },
       });
       merchant = updated[0] ?? merchant;
@@ -226,9 +220,10 @@ export default factories.createCoreController('api::merchant.merchant', ({ strap
         sortOrder: sortOrder ?? 0,
         site: site.documentId,
         sections: [],
-        publishedAt: new Date().toISOString(),
       } as any,
     });
+    // Publish separately — setting publishedAt in data doesn't work in Strapi v5
+    await strapi.documents('api::merchant-page.merchant-page').publish({ documentId: page.documentId });
     return ctx.send({ data: page });
   },
 
@@ -240,35 +235,69 @@ export default factories.createCoreController('api::merchant.merchant', ({ strap
     if (!site) return ctx.notFound('找不到商家或網站');
 
     const { documentId } = ctx.params as { documentId: string };
-    const existing = await strapi.db.query('api::merchant-page.merchant-page').findOne({
+
+    // Get existing page — check ownership and get actual locale stored in DB
+    const rawPage = await (strapi.db.query('api::merchant-page.merchant-page') as any).findOne({
       where: { documentId },
       populate: { site: true },
-    }) as { site?: { id: number } } | null;
+      select: ['id', 'locale'],
+    }) as { id: number; locale: string | null; site?: { id: number } } | null;
 
-    if (!existing) return ctx.notFound('頁面不存在');
-    if (existing.site?.id !== site.id) return ctx.forbidden('無權限編輯此頁面');
+    if (!rawPage) return ctx.notFound('頁面不存在');
+    if (rawPage.site?.id !== site.id) return ctx.forbidden('無權限編輯此頁面');
 
     const { sections, seo, sortOrder, title, slug } = ctx.request.body as {
-      sections?: unknown[];
+      sections?: Array<{ material: string; content: unknown; images?: number[] }>;
       seo?: { metaTitle?: string; metaDescription?: string };
       sortOrder?: number;
       title?: string;
       slug?: string;
     };
 
-    const updated = await strapi.documents('api::merchant-page.merchant-page').update({
+    // Pre-resolve material documentIds → integer IDs.
+    // Passing integers bypasses Document API's idMap locale resolution
+    // (idMap looks up materials with locale=null but materials may be stored with locale='en')
+    let resolvedSections: unknown[] | undefined;
+    if (sections !== undefined) {
+      resolvedSections = await Promise.all(
+        sections.map(async (sec) => {
+          const mat = sec.material
+            ? await (strapi.db.query('api::material.material') as any).findOne({
+                where: { documentId: sec.material },
+                select: ['id'],
+              })
+            : null;
+          return {
+            material: mat?.id ?? null,
+            content: sec.content,
+            images: sec.images ?? [],
+          };
+        })
+      );
+    }
+
+    // Use Document API (handles components properly) with the page's actual locale
+    const pageLocale = rawPage.locale ?? undefined;
+    const updated = await (strapi.documents('api::merchant-page.merchant-page') as any).update({
       documentId,
+      locale: pageLocale,
       data: {
-        ...(sections !== undefined ? { sections } : {}),
+        ...(resolvedSections !== undefined ? { sections: resolvedSections } : {}),
         ...(seo !== undefined ? {
           seo: { metaTitle: seo.metaTitle ?? '', metaDescription: seo.metaDescription ?? '' },
         } : {}),
         ...(sortOrder !== undefined ? { sortOrder } : {}),
         ...(title !== undefined ? { title } : {}),
         ...(slug !== undefined ? { slug } : {}),
-        publishedAt: new Date().toISOString(),
       } as any,
     });
+
+    // Publish (update only touches draft, publish separately)
+    await (strapi.documents('api::merchant-page.merchant-page') as any).publish({
+      documentId,
+      locale: pageLocale,
+    });
+
     return ctx.send({ data: updated });
   },
 

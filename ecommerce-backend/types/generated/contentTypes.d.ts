@@ -607,7 +607,6 @@ export interface ApiMaterialMaterial extends Struct.CollectionTypeSchema {
   };
   attributes: {
     Category: Schema.Attribute.String;
-    Config: Schema.Attribute.JSON & Schema.Attribute.DefaultTo<{}>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -695,9 +694,9 @@ export interface ApiMerchantSiteMerchantSite
     sections: Schema.Attribute.Component<'sections.block', true>;
     seo: Schema.Attribute.Component<'shared.seo', false>;
     slug: Schema.Attribute.UID<'title'>;
-    theme: Schema.Attribute.JSON;
+    theme: Schema.Attribute.Component<'merchant.theme', false>;
     title: Schema.Attribute.String & Schema.Attribute.Required;
-    tracking: Schema.Attribute.JSON;
+    tracking: Schema.Attribute.Component<'merchant.tracking', false>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

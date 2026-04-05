@@ -1,5 +1,33 @@
 import type { Schema, Struct } from '@strapi/strapi';
 
+export interface MerchantTheme extends Struct.ComponentSchema {
+  collectionName: 'components_merchant_themes';
+  info: {
+    description: '\u5546\u5BB6\u7DB2\u7AD9\u4E3B\u984C\u8272\u5F69\u8207\u5B57\u578B\u8A2D\u5B9A';
+    displayName: 'Theme';
+  };
+  attributes: {
+    borderRadius: Schema.Attribute.String;
+    fontFamily: Schema.Attribute.String;
+    primaryColor: Schema.Attribute.String;
+    secondaryColor: Schema.Attribute.String;
+  };
+}
+
+export interface MerchantTracking extends Struct.ComponentSchema {
+  collectionName: 'components_merchant_trackings';
+  info: {
+    description: '\u7B2C\u4E09\u65B9\u8FFD\u8E64\u50CF\u7D20\u8207\u5206\u6790\u5DE5\u5177\u8A2D\u5B9A';
+    displayName: 'Tracking';
+  };
+  attributes: {
+    facebookPixelId: Schema.Attribute.String;
+    googleAnalyticsId: Schema.Attribute.String;
+    googleTagManagerId: Schema.Attribute.String;
+    lineTagId: Schema.Attribute.String;
+  };
+}
+
 export interface SectionsBlock extends Struct.ComponentSchema {
   collectionName: 'components_sections_blocks';
   info: {
@@ -81,8 +109,8 @@ export interface SharedSeo extends Struct.ComponentSchema {
     name: 'Seo';
   };
   attributes: {
-    metaDescription: Schema.Attribute.Text & Schema.Attribute.Required;
-    metaTitle: Schema.Attribute.String & Schema.Attribute.Required;
+    metaDescription: Schema.Attribute.Text;
+    metaTitle: Schema.Attribute.String;
     shareImage: Schema.Attribute.Media<'images'>;
   };
 }
@@ -102,6 +130,8 @@ export interface SharedSlider extends Struct.ComponentSchema {
 declare module '@strapi/strapi' {
   export module Public {
     export interface ComponentSchemas {
+      'merchant.theme': MerchantTheme;
+      'merchant.tracking': MerchantTracking;
       'sections.block': SectionsBlock;
       'sections.hero': SectionsHero;
       'sections.product-grid': SectionsProductGrid;

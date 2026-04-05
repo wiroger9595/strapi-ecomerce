@@ -90,6 +90,36 @@ export function NavbarForm({ content, onChange }: FormProps) {
 
       <div style={{ borderTop: '1px solid #DCDCE4', marginBottom: '16px' }} />
 
+      {/* Logo display */}
+      <div className="mb-5">
+        <p className="text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: '#32324D' }}>Logo 顯示</p>
+        <div className="grid grid-cols-3 gap-2">
+          {([
+            { value: 'full',      label: '圖示＋文字' },
+            { value: 'icon-only', label: '僅圖示' },
+            { value: 'hidden',    label: '隱藏' },
+          ] as { value: string; label: string }[]).map(opt => {
+            const logoDisplay = (content.logoDisplay as string) ?? 'full';
+            const active = logoDisplay === opt.value;
+            return (
+              <button key={opt.value} type="button"
+                onClick={() => set('logoDisplay', opt.value)}
+                className="px-2 py-2 text-xs rounded-sm border transition-all"
+                style={{
+                  borderColor: active ? '#4945FF' : '#DCDCE4',
+                  background: active ? '#EAE9FF' : 'white',
+                  color: active ? '#4945FF' : '#32324D',
+                  fontWeight: active ? 600 : 400,
+                }}>
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div style={{ borderTop: '1px solid #DCDCE4', marginBottom: '16px' }} />
+
       <div className="mb-5">
         <p className="text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: '#32324D' }}>顯示功能</p>
         <div className="grid grid-cols-2 gap-2">

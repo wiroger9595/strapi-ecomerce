@@ -26,10 +26,6 @@
         "videos",
         "audios"
       ]
-    },
-    "Config": {
-      "type": "json",
-      "default": {}
     }
   }
 }

@@ -2,6 +2,7 @@ export type TemplateSection = 'header' | 'body' | 'footer';
 export type TemplateGroup =
   | '視覺吸引'
   | '服務產品'
+  | '其他'
   | '圖像展示'
   | '數據信任'
   | '行動轉換';
@@ -180,6 +181,17 @@ export const templateRegistry: Record<string, TemplateMetadata> = {
       items: [],
     },
   },
+  PartnerBrand: {
+    label: '品牌合作',
+    color: { bg: '#FFF3E0', text: '#E65100' },
+    section: 'body',
+    group: '其他',
+    defaultContent: {
+      title: '',
+      subtitle: '',
+      items: [],
+    },
+  },
   SlideShow: {
     label: '輪播橫幅',
     color: { bg: '#E0F2FE', text: '#0369A1' },
@@ -192,6 +204,24 @@ export const templateRegistry: Record<string, TemplateMetadata> = {
       overlayOpacity: 55,
       textPosition: 'left',
       height: 520,
+    },
+  },
+  HeroVideo: {
+    label: '影音封面',
+    color: { bg: '#E0FAF0', text: '#0A7A50' },
+    section: 'body',
+    group: '視覺吸引',
+    defaultContent: {
+      badge: '',
+      title: '',
+      description: '',
+      primaryButtonText: '',
+      primaryButtonLink: '#contact',
+      secondaryButtonText: '',
+      secondaryButtonLink: '',
+      cardCaption: '',
+      cardSubCaption: '',
+      cardBg: 'mint',
     },
   },
   ImageText: {
